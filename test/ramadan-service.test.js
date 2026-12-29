@@ -29,5 +29,5 @@ test('calculates iftar countdown using Tunisia local time', () => {
   const instant = new Date('2026-02-17T16:00:00.000Z');
   const result = getEventCountdown('iftar', instant);
   assert.equal(result.time, '18:07');
-  assert.equal(result.remaining.text, '0h 07m');
+  assert.equal(result.remaining.text, '1h 07m');
 });
