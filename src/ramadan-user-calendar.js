@@ -30,12 +30,15 @@ function mapRamadanDay(dataset, date, startDate) {
   return Object.freeze({ ...sourceDay, date });
 }
 
-function validateRamadanStartDate(startDate, city, getDatasetForDate) {
+function validateRamadanStartDate(startDate, city, getDatasetForDate, expectedYear = null) {
   if (!isValidDate(startDate)) {
     throw new TypeError('Ramadan start date must be a valid YYYY-MM-DD date.');
   }
   if (typeof getDatasetForDate !== 'function') {
     throw new TypeError('A timetable lookup function is required.');
+  }
+  if (expectedYear !== null && Number(startDate.slice(0, 4)) !== Number(expectedYear)) {
+    throw new RangeError('Ramadan start date must match the configured Ramadan year.');
   }
   const dataset = getDatasetForDate(startDate, city);
   if (!dataset || !Array.isArray(dataset.days) || dataset.days.length < 29) {
