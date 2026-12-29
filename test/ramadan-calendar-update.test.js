@@ -2,8 +2,11 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { daysBetween, buildUpdatedCalendarSettings } = require('../src/ramadan-calendar-update');
-const { parseArgs } = require('../scripts/update-ramadan-calendar');
+const { parseArgs, main } = require('../scripts/update-ramadan-calendar');
 
 const current = {
   city: 'Gabes',
@@ -85,4 +88,33 @@ test('parses explicit CLI date, status, source, and apply options', () => {
 
 test('rejects unknown CLI arguments', () => {
   assert.throws(() => parseArgs(['--force']), /Unknown argument/);
+});
+
+test('previews without writing and applies only when explicitly requested', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ramadan-calendar-update-'));
+  const dataDirectory = path.join(root, 'data');
+  fs.mkdirSync(dataDirectory, { recursive: true });
+  const settingsPath = path.join(dataDirectory, 'ramadan-calendar-settings.json');
+  fs.writeFileSync(settingsPath, JSON.stringify(current, null, 2) + '\\n');
+  const args = [
+    '--start-date=2027-02-09',
+    '--eid-date=2027-03-10',
+    '--status=official',
+    '--source=Official announcement'
+  ];
+  const before = fs.readFileSync(settingsPath, 'utf8');
+  try {
+    const preview = main(args, new Date('2027-01-15T00:00:00.000Z'), root);
+    assert.equal(preview.start_date, '2027-02-09');
+    assert.equal(fs.readFileSync(settingsPath, 'utf8'), before);
+
+    const applied = main([...args, '--apply'], new Date('2027-01-15T00:00:00.000Z'), root);
+    assert.equal(applied.status, 'official');
+    const saved = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+    assert.equal(saved.start_date, '2027-02-09');
+    assert.equal(saved.eid_date, '2027-03-10');
+    assert.equal(saved.status, 'official');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
