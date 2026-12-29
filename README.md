@@ -24,12 +24,14 @@ An Arabic-first Alexa skill for Ramadan prayer and fasting times, starting in Ga
 - `data/registry.json` lists available city/year datasets with country, IANA time zone, source, status, and data-file reference.
 - `src/dataset-registry.js` loads only registered datasets and validates every timetable day before use.
 - The initial registry contains Gabes 2026 only. Selecting a city/year without a registered timetable returns no dataset and the Lambda service fails clearly rather than borrowing another year's prayer times.
-- Set `RAMADAN_CITY` and `RAMADAN_TIMETABLE_YEAR` to select a registered timetable. The defaults remain Gabes 2026 for the existing reference-data tests.
+- Set `RAMADAN_CITY` to select a registered city. The service resolves the timetable by the requested date's local year. `RAMADAN_TIMETABLE_YEAR`, when set, acts as a strict year restriction and never permits another year's data to appear for the current date.
 
 ## Current implementation
 
 - Reads the supplied Gabes 2026 Ramadan timetable, including Fajr, sunrise, Dhuhr, Asr, Maghrib, and Isha.
 - Answers an Arabic intent for all six daily prayer times during the dates covered by the timetable.
+- Answers an Arabic availability intent with the registered cities and years only.
+- Resolves prayer data against the requested date's year. If no matching city/year dataset exists, schedule, countdown, and reminder requests return no timetable instead of using stale data.
 - Uses the Africa/Tunis time zone for date and countdown calculations.
 - Answers Alexa intents for imsak, iftar, and countdown requests.
 - Provides an Arabic interaction model in `skill-package/interactionModels/ar-SA.json`.
@@ -67,7 +69,7 @@ The supplied 2026 Gabes prayer calendar is the reference source. The duplicate 2
 
 ### Available city and year selection
 
-The registry exposes `getAvailableCities()` and `getAvailableYears(city)` for application and Alexa setup flows. Only registered city/year pairs are selectable. Unknown pairs return no dataset and are never substituted with another city's or year's prayer times. Registry entries are checked for unique identifiers, unique city/year pairs, valid IANA time zones, and safe JSON filenames confined to `data/`.
+The registry exposes `getAvailableCities()` and `getAvailableYears(city)` for application and Alexa setup flows. Alexa's supported-cities intent reports only registered timetable years. Only registered city/year pairs are selectable. Unknown pairs return no dataset and are never substituted with another city's or year's prayer times. Registry entries are checked for unique identifiers, unique city/year pairs, valid IANA time zones, and safe JSON filenames confined to `data/`.
 
 ## Validating a new Ramadan timetable
 
