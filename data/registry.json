@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "datasets": [
+    {
+      "id": "gabes-2026",
+      "city": "Gabes",
+      "country": "TN",
+      "timezone": "Africa/Tunis",
+      "year": 2026,
+      "file": "gabes-2026-ramadan.json",
+      "status": "transcribed-with-source-conflict",
+      "source": "User-provided 2026 prayer calendar PDF, pages 2-3"
+    }
+  ]
+}
