@@ -3,12 +3,199 @@
   "country": "TN",
   "timezone": "Africa/Tunis",
   "year": 2026,
-  "source": "User-provided 2026 prayer calendar PDF",
-  "verification": "pending-transcription",
+  "source": "User-provided 2026 prayer calendar PDF, pages 2-3",
+  "verification": "transcribed-with-source-conflict",
   "fasting_rule": {
     "imsak_equals_fajr": true,
     "pre_fajr_reminder_minutes": 10,
     "iftar_equals": "maghrib"
   },
-  "days": []
+  "source_conflicts": [
+    {
+      "date": "2026-03-01",
+      "description": "The February page lists Fajr 05:26 and Maghrib 18:18, while the March page lists Fajr 05:25 and Maghrib 18:19 for the same Gregorian date. The March-page values are used pending visual confirmation."
+    }
+  ],
+  "days": [
+    {
+      "date": "2026-02-17",
+      "hijri_day": 1,
+      "fajr": "05:39",
+      "maghrib": "18:07"
+    },
+    {
+      "date": "2026-02-18",
+      "hijri_day": 2,
+      "fajr": "05:38",
+      "maghrib": "18:08"
+    },
+    {
+      "date": "2026-02-19",
+      "hijri_day": 3,
+      "fajr": "05:37",
+      "maghrib": "18:09"
+    },
+    {
+      "date": "2026-02-20",
+      "hijri_day": 4,
+      "fajr": "05:36",
+      "maghrib": "18:10"
+    },
+    {
+      "date": "2026-02-21",
+      "hijri_day": 5,
+      "fajr": "05:35",
+      "maghrib": "18:11"
+    },
+    {
+      "date": "2026-02-22",
+      "hijri_day": 6,
+      "fajr": "05:34",
+      "maghrib": "18:12"
+    },
+    {
+      "date": "2026-02-23",
+      "hijri_day": 7,
+      "fajr": "05:33",
+      "maghrib": "18:13"
+    },
+    {
+      "date": "2026-02-24",
+      "hijri_day": 8,
+      "fajr": "05:32",
+      "maghrib": "18:13"
+    },
+    {
+      "date": "2026-02-25",
+      "hijri_day": 9,
+      "fajr": "05:31",
+      "maghrib": "18:14"
+    },
+    {
+      "date": "2026-02-26",
+      "hijri_day": 10,
+      "fajr": "05:29",
+      "maghrib": "18:15"
+    },
+    {
+      "date": "2026-02-27",
+      "hijri_day": 11,
+      "fajr": "05:28",
+      "maghrib": "18:16"
+    },
+    {
+      "date": "2026-02-28",
+      "hijri_day": 12,
+      "fajr": "05:27",
+      "maghrib": "18:17"
+    },
+    {
+      "date": "2026-03-01",
+      "hijri_day": 13,
+      "fajr": "05:25",
+      "maghrib": "18:19"
+    },
+    {
+      "date": "2026-03-02",
+      "hijri_day": 14,
+      "fajr": "05:24",
+      "maghrib": "18:19"
+    },
+    {
+      "date": "2026-03-03",
+      "hijri_day": 15,
+      "fajr": "05:22",
+      "maghrib": "18:20"
+    },
+    {
+      "date": "2026-03-04",
+      "hijri_day": 16,
+      "fajr": "05:21",
+      "maghrib": "18:21"
+    },
+    {
+      "date": "2026-03-05",
+      "hijri_day": 17,
+      "fajr": "05:20",
+      "maghrib": "18:22"
+    },
+    {
+      "date": "2026-03-06",
+      "hijri_day": 18,
+      "fajr": "05:19",
+      "maghrib": "18:23"
+    },
+    {
+      "date": "2026-03-07",
+      "hijri_day": 19,
+      "fajr": "05:17",
+      "maghrib": "18:24"
+    },
+    {
+      "date": "2026-03-08",
+      "hijri_day": 20,
+      "fajr": "05:16",
+      "maghrib": "18:24"
+    },
+    {
+      "date": "2026-03-09",
+      "hijri_day": 21,
+      "fajr": "05:15",
+      "maghrib": "18:25"
+    },
+    {
+      "date": "2026-03-10",
+      "hijri_day": 22,
+      "fajr": "05:13",
+      "maghrib": "18:26"
+    },
+    {
+      "date": "2026-03-11",
+      "hijri_day": 23,
+      "fajr": "05:12",
+      "maghrib": "18:27"
+    },
+    {
+      "date": "2026-03-12",
+      "hijri_day": 24,
+      "fajr": "05:11",
+      "maghrib": "18:28"
+    },
+    {
+      "date": "2026-03-13",
+      "hijri_day": 25,
+      "fajr": "05:09",
+      "maghrib": "18:28"
+    },
+    {
+      "date": "2026-03-14",
+      "hijri_day": 26,
+      "fajr": "05:08",
+      "maghrib": "18:29"
+    },
+    {
+      "date": "2026-03-15",
+      "hijri_day": 27,
+      "fajr": "05:07",
+      "maghrib": "18:30"
+    },
+    {
+      "date": "2026-03-16",
+      "hijri_day": 28,
+      "fajr": "05:05",
+      "maghrib": "18:31"
+    },
+    {
+      "date": "2026-03-17",
+      "hijri_day": 29,
+      "fajr": "05:04",
+      "maghrib": "18:31"
+    },
+    {
+      "date": "2026-03-18",
+      "hijri_day": 30,
+      "fajr": "05:02",
+      "maghrib": "18:32"
+    }
+  ]
 }
