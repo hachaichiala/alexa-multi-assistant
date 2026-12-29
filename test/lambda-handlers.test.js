@@ -106,7 +106,7 @@ test('supplies absolute event timestamps for a live APL countdown', () => {
   assert.match(source, /imsakTodayTargetEpoch/);
   assert.match(source, /iftarTodayTargetEpoch/);
   const tickTargets = apl.handleTick[0].commands.map((command) => command.componentId);
-  assert.deepEqual(tickTargets, ['imsakCountdown', 'iftarCountdown', 'fastingStatus']);
+  assert.deepEqual(tickTargets, ['imsakCountdown', 'iftarCountdown', 'fastingStatus', 'gregorianDate', 'hijriDayLabel', 'imsakTime', 'iftarTime', 'prayerTimes']);
   const components = apl.mainTemplate.items[0].items;
   assert.ok(components.some((component) => component.id === 'hijriDayLabel'));
   assert.ok(components.some((component) => component.id === 'fastingStatus'));
