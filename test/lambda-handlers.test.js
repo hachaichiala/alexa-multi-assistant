@@ -51,6 +51,14 @@ test('keeps reminder preference changes behind explicit Arabic intents', () => {
   assert.match(source, /preFajrReminderEnabled: false/);
 });
 
+test('prevents repeated confirmed pre-Fajr reminders for the same date and time', () => {
+  assert.match(source, /isDuplicateReminder\(existingReminder, pending\)/);
+  assert.match(source, /loadReminderRecord\(handlerInput\)/);
+  assert.match(source, /saveReminderRecord\(handlerInput, createReminderRecord\(pending, reminder\)\)/);
+  assert.match(source, /لن أضيف تنبيهاً مكرراً/);
+  assert.match(source, /attributes\.preFajrReminderRecord = record/);
+});
+
 test('checks the saved reminder preference before requesting a dated reminder', () => {
   assert.ok(source.includes('if (!settings.preFajrReminderEnabled)'));
   assert.match(source, /تنبيه الفجر غير مفعل في تفضيلاتك/);
