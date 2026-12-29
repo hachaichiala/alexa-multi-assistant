@@ -17,6 +17,7 @@ test('registers every custom and confirmation intent handler', () => {
     'CountdownIntentHandler',
     'PrayerTimesIntentHandler',
     'AvailableCitiesIntentHandler',
+    'SetCityIntentHandler',
     'EnableReminderPreferenceIntentHandler',
     'DisableReminderPreferenceIntentHandler',
     'PreFajrReminderIntentHandler',
