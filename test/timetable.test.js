@@ -27,13 +27,15 @@ test('rejects invalid and duplicate timetable dates', () => {
   ]), /unique/);
 });
 
-test('sets imsak equal to Fajr and iftar equal to Maghrib', () => {
+test('sets imsak equal to Fajr and schedules a reminder ten minutes earlier', () => {
   assert.deepEqual(getFastingTimes({
     date: '2026-02-17', fajr: '05:10', maghrib: '18:02'
-  }), { imsak: '05:10', fajr: '05:10', iftar: '18:02' });
+  }), {
+    imsak: '05:10', fajr: '05:10', preFajrReminder: '05:00', iftar: '18:02'
+  });
 });
 
-test('subtracts the special ten-minute reminder across midnight', () => {
+test('subtracts reminder minutes across midnight', () => {
   assert.equal(subtractMinutes('05:10', 10), '05:00');
   assert.equal(subtractMinutes('00:05', 10), '23:55');
 });
