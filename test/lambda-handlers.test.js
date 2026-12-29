@@ -95,5 +95,5 @@ test('supplies absolute event timestamps for a live APL countdown', () => {
   const apl = require('../skill-package/apl-documents/ramadan-home.json');
   assert.equal(apl.handleTick[0].minimumDelay, 1000);
   assert.equal(apl.handleTick[0].commands.length, 2);
-  assert.match(JSON.stringify(apl), /localTime/);
+  assert.match(JSON.stringify(apl), /utcTime/);
 });
