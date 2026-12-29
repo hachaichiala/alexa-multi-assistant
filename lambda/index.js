@@ -144,8 +144,9 @@ const AvailableCitiesIntentHandler = {
     const years = availability.years.length
       ? availability.years.join(' و')
       : 'لا توجد سنوات مسجلة';
-    const speech = 'المدينة المسجلة حالياً هي قابس. السنوات التي تتوفر لها بيانات مرجعية هي ' +
-      years + '. لا تتوفر حالياً مواقيت موثقة لعام 2027، ولن أستخدم مواقيت سنة أخرى بدلاً منها.';
+    const cityName = availability.city.toLowerCase() === 'gabes' ? 'قابس' : availability.city;
+    const speech = 'المدينة المسجلة حالياً هي ' + cityName + '. السنوات التي تتوفر لها بيانات مرجعية هي ' +
+      years + '. لا تتوفر بيانات موثقة للعام الجاري ما لم يكن العام ضمن السنوات المذكورة، ولن أستخدم مواقيت سنة أخرى بدلاً منها.';
     return handlerInput.responseBuilder.speak(speech).getResponse();
   }
 };
