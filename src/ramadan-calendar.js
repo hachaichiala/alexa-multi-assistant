@@ -32,18 +32,21 @@ function getRamadanCalendar(env = process.env) {
     throw new RangeError('Eid date must be after the first day of Ramadan.');
   }
 
+  const manuallyOverridden = Boolean(env.RAMADAN_START_DATE || env.RAMADAN_EID_DATE);
   return Object.freeze({
     city: defaults.city,
     country: defaults.country,
     timezone: defaults.timezone,
-    year: defaults.ramadan_year,
+    year: Number(startDate.slice(0, 4)),
     startDate,
     startWeekday: weekdayOf(startDate),
     eidDate,
     eidWeekday: weekdayOf(eidDate),
-    status: env.RAMADAN_START_DATE || env.RAMADAN_EID_DATE ? 'manually-overridden' : defaults.status,
-    source: defaults.source,
-    lastUpdated: defaults.last_updated
+    status: manuallyOverridden ? 'manually-overridden' : defaults.status,
+    source: env.RAMADAN_CALENDAR_SOURCE || (manuallyOverridden
+      ? 'Manual deployment environment override'
+      : defaults.source),
+    lastUpdated: env.RAMADAN_CALENDAR_UPDATED_AT || defaults.last_updated
   });
 }
 
