@@ -70,3 +70,11 @@ test('rejects duplicate city-year records and missing provenance', () => {
   assert.throws(() => validateRegistryEntries([entry, { ...entry, id: 'gabes-2026-copy' }]), /duplicate city and year/);
   assert.throws(() => validateRegistryEntries([{ ...entry, source: '' }]), /invalid entry/);
 });
+
+
+test('rejects malformed Arabic city labels and aliases', () => {
+  const entry = listDatasets()[0];
+  assert.throws(() => validateRegistryEntries([{ ...entry, arabicName: '' }]), /invalid Arabic city name/);
+  assert.throws(() => validateRegistryEntries([{ ...entry, aliases: 'قابس' }]), /invalid city aliases/);
+  assert.throws(() => validateRegistryEntries([{ ...entry, aliases: [''] }]), /invalid city aliases/);
+});
