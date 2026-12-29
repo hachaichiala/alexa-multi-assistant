@@ -68,6 +68,13 @@ jobs:
             --reference "data/gabes-$YEAR-ramadan.json" \
             --candidate "data/gabes-$YEAR-aladhan-candidate.json" \
             --output "reports/gabes-$YEAR-aladhan-comparison.json"
+      - name: Review timing differences
+        env:
+          YEAR: ${{ inputs.year }}
+        run: |
+          node scripts/review-prayer-comparison.js \\
+            "reports/gabes-$YEAR-aladhan-comparison.json" \\
+            "reports/gabes-$YEAR-review.json"
       - name: Upload comparison evidence
         uses: actions/upload-artifact@v4
         with:
@@ -76,5 +83,6 @@ jobs:
             data/gabes-${{ inputs.year }}-aladhan-candidate.json
             reports/gabes-${{ inputs.year }}-aladhan-comparison.json
             reports/gabes-${{ inputs.year }}-onboarding.json
+            reports/gabes-${{ inputs.year }}-review.json
           if-no-files-found: error
           retention-days: 30
