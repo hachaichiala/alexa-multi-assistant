@@ -12,7 +12,6 @@ const { parseArgs, main } = require('../scripts/replace-local-timetable');
 
 function cleanDataset() {
   const dataset = structuredClone(sourceDataset);
-  delete dataset.reference_mapping;
   delete dataset.source_conflicts;
   dataset.source = 'Incoming local timetable';
   dataset.verification = 'verified-local';
@@ -28,6 +27,7 @@ test('prepares a direct replacement using only timetable integrity checks', () =
   assert.equal(prepared.report.dayCount, 29);
   assert.equal(prepared.dataset.verification, 'verified-local');
   assert.equal(prepared.dataset.source, 'Gabes local authority timetable 2027');
+  assert.equal(Object.hasOwn(prepared.dataset, 'reference_mapping'), false);
   const entry = prepared.registry.datasets.find((item) => item.year === 2027 && item.city === 'Gabes');
   assert.equal(entry.status, 'verified-local');
   assert.equal(entry.source, 'Gabes local authority timetable 2027');
