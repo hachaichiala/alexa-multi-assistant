@@ -13,12 +13,32 @@ function validateDay(day) {
   if (typeof day.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day.date)) {
     throw new TypeError('date must use YYYY-MM-DD format.');
   }
+  const fields = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
   for (const field of ['fajr', 'maghrib']) {
     if (!isValidTime(day[field])) {
       throw new TypeError(field + ' must use valid HH:MM time.');
     }
   }
-  return Object.freeze({ date: day.date, fajr: day.fajr, maghrib: day.maghrib });
+  const validated = { date: day.date };
+  for (const field of fields) {
+    if (day[field] !== undefined) {
+      if (!isValidTime(day[field])) {
+        throw new TypeError(field + ' must use valid HH:MM time.');
+      }
+      validated[field] = day[field];
+    }
+  }
+  const complete = fields.every((field) => validated[field] !== undefined);
+  if (complete) {
+    const minutes = fields.map((field) => {
+      const [hours, mins] = validated[field].split(':').map(Number);
+      return hours * 60 + mins;
+    });
+    if (minutes.some((value, index) => index > 0 && value <= minutes[index - 1])) {
+      throw new RangeError('Prayer times must follow Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha order.');
+    }
+  }
+  return Object.freeze(validated);
 }
 
 function createTimetable(days) {
