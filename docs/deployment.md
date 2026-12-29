@@ -51,6 +51,8 @@ The skill stores each Alexa user's selected registered city, its registry-define
 4. Request a pre-Fajr reminder, confirm the exact date and time, and verify the reminder appears in Alexa.
 5. Verify the skill gives a clear unavailable-data response outside the dates covered by the current timetable.
 
+The Echo Show countdown uses APL tick events and the device's UTC clock. Updates are scheduled with a one-second minimum delay, but APL environments may invoke ticks less frequently. The countdown calculates from absolute timestamps rather than counting tick events. Verify the update cadence and midnight transition on a physical Echo Show.
+
 ## Important release limits
 
 - The temporary Gabes 2027 timetable is mapped from the 2026 reference for interim operation only. It is not verified local 2027 data. Ramadan and Eid dates remain provisional until an official announcement.
