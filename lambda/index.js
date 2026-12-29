@@ -63,17 +63,37 @@ function nextCountdownTargetEpoch(event, now, city) {
   return localDateTimeToEpoch(date, nextDay[event], getTimeZone(city));
 }
 
+function prayerTimesLabel(day) {
+  return day && day.sunrise && day.dhuhr && day.asr && day.isha
+    ? 'الفجر ' + day.fajr + '  |  الشروق ' + day.sunrise + '  |  الظهر ' + day.dhuhr +
+      '  |  العصر ' + day.asr + '  |  المغرب ' + day.maghrib + '  |  العشاء ' + day.isha
+    : 'مواقيت الصلاة الكاملة غير متوفرة لهذا التاريخ';
+}
+
 function addRamadanDisplay(handlerInput, responseBuilder, day, status, city = 'Gabes') {
   const interfaces = Alexa.getSupportedInterfaces(handlerInput.requestEnvelope);
   if (!interfaces['Alexa.Presentation.APL']) return responseBuilder;
   const now = new Date();
   const timeZone = getTimeZone(city);
-  const hasDay = Boolean(day && day.date && day.imsak && day.maghrib);
+  const todayDate = getLocalDate(now, city);
+  const displayDay = day && day.date === todayDate ? day : getDay(todayDate, city);
+  const nextDateObject = new Date(todayDate + 'T00:00:00.000Z');
+  nextDateObject.setUTCDate(nextDateObject.getUTCDate() + 1);
+  const nextDate = nextDateObject.toISOString().slice(0, 10);
+  const nextDay = getDay(nextDate, city);
+  const hasDay = Boolean(displayDay && displayDay.date && displayDay.imsak && displayDay.maghrib);
   const imsakTodayTargetEpoch = hasDay
-    ? localDateTimeToEpoch(day.date, day.imsak, timeZone)
+    ? localDateTimeToEpoch(displayDay.date, displayDay.imsak, timeZone)
     : null;
   const iftarTodayTargetEpoch = hasDay
-    ? localDateTimeToEpoch(day.date, day.maghrib, timeZone)
+    ? localDateTimeToEpoch(displayDay.date, displayDay.maghrib, timeZone)
+    : null;
+  const nextDayStartEpoch = localDateTimeToEpoch(nextDate, '00:00', timeZone);
+  const nextDayImsakTargetEpoch = nextDay
+    ? localDateTimeToEpoch(nextDate, nextDay.imsak, timeZone)
+    : null;
+  const nextDayIftarTargetEpoch = nextDay
+    ? localDateTimeToEpoch(nextDate, nextDay.maghrib, timeZone)
     : null;
   responseBuilder.addDirective({
     type: 'Alexa.Presentation.APL.RenderDocument',
@@ -83,10 +103,16 @@ function addRamadanDisplay(handlerInput, responseBuilder, day, status, city = 'G
       payload: {
         ramadan: {
           city: cityLabel(city),
-          date: getLocalDate(now, city),
-          hijriDayLabel: day && Number.isInteger(day.hijri_day) ? 'اليوم ' + day.hijri_day + ' من رمضان' : 'التاريخ الهجري غير متاح',
-          imsak: day ? day.imsak : '--:--',
-          iftar: day ? day.iftar : '--:--',
+          date: todayDate,
+          nextDate,
+          nextDayStartEpoch,
+          hijriDayLabel: displayDay && Number.isInteger(displayDay.hijri_day) ? 'اليوم ' + displayDay.hijri_day + ' من رمضان' : 'التاريخ الهجري غير متاح',
+          nextHijriDayLabel: nextDay && Number.isInteger(nextDay.hijri_day) ? 'اليوم ' + nextDay.hijri_day + ' من رمضان' : 'خارج جدول رمضان',
+          imsak: displayDay ? displayDay.imsak : '--:--',
+          iftar: displayDay ? displayDay.iftar : '--:--',
+          nextImsak: nextDay ? nextDay.imsak : '--:--',
+          nextIftar: nextDay ? nextDay.iftar : '--:--',
+          nextPrayerTimes: prayerTimesLabel(nextDay),
           imsakCountdown: countdownLabel('imsak', city),
           iftarCountdown: countdownLabel('iftar', city),
           imsakTargetEpoch: countdownTargetEpoch('imsak', now, city),
@@ -95,10 +121,9 @@ function addRamadanDisplay(handlerInput, responseBuilder, day, status, city = 'G
           iftarNextTargetEpoch: nextCountdownTargetEpoch('iftar', now, city),
           imsakTodayTargetEpoch,
           iftarTodayTargetEpoch,
-          prayerTimes: day && day.sunrise && day.dhuhr && day.asr && day.isha
-            ? 'الفجر ' + day.fajr + '  |  الشروق ' + day.sunrise + '  |  الظهر ' + day.dhuhr +
-              '  |  العصر ' + day.asr + '  |  المغرب ' + day.maghrib + '  |  العشاء ' + day.isha
-            : 'مواقيت الصلاة الكاملة غير متوفرة لهذا التاريخ',
+          nextDayImsakTargetEpoch,
+          nextDayIftarTargetEpoch,
+          prayerTimes: prayerTimesLabel(displayDay),
           status: status || 'رمضان كريم'
         }
       }
