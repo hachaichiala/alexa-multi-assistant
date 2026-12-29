@@ -55,3 +55,17 @@ test('checks the saved reminder preference before requesting a dated reminder', 
   assert.ok(source.includes('if (!settings.preFajrReminderEnabled)'));
   assert.match(source, /تنبيه الفجر غير مفعل في تفضيلاتك/);
 });
+
+test('passes each saved city into timetable and reminder calculations', () => {
+  assert.match(source, /getDay\(new Date\(\), city\)/);
+  assert.match(source, /getEventCountdown\(event, new Date\(\), city\)/);
+  assert.match(source, /getUpcomingPreFajr\(new Date\(\), settings\.city\)/);
+  assert.match(source, /timeZone: pendingTimeZone/);
+  assert.match(source, /getTimeZone\(settings\.city\)/);
+});
+
+test('uses localized city metadata rather than a fixed Gabes label', () => {
+  assert.match(source, /function cityLabel\(city\)/);
+  assert.match(source, /record\.arabicName \|\| record\.city/);
+  assert.match(source, /getLocalDate\(new Date\(\), city\)/);
+});
