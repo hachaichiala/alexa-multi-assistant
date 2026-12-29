@@ -95,7 +95,7 @@ test('previews without writing and applies only when explicitly requested', () =
   const dataDirectory = path.join(root, 'data');
   fs.mkdirSync(dataDirectory, { recursive: true });
   const settingsPath = path.join(dataDirectory, 'ramadan-calendar-settings.json');
-  fs.writeFileSync(settingsPath, JSON.stringify(current, null, 2) + '\\n');
+  fs.writeFileSync(settingsPath, JSON.stringify(current, null, 2) + '\n');
   const args = [
     '--start-date=2027-02-09',
     '--eid-date=2027-03-10',
