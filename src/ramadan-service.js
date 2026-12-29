@@ -3,6 +3,7 @@
 const dataset = require('../data/gabes-2026-ramadan.json');
 const { getFastingTimes } = require('./timetable');
 const { formatCountdown } = require('./countdown');
+const { getRamadanCalendar } = require('./ramadan-calendar');
 
 const TIME_ZONE = dataset.timezone || 'Africa/Tunis';
 
@@ -97,4 +98,4 @@ function getEventCountdown(event, date = new Date()) {
   });
 }
 
-module.exports = { TIME_ZONE, getZonedParts, getLocalDate, getLocalMinutes, getDay, getUpcomingPreFajr, getEventCountdown };
+module.exports = { TIME_ZONE, getZonedParts, getLocalDate, getLocalMinutes, getDay, getUpcomingPreFajr, getEventCountdown, getRamadanCalendar };
