@@ -107,19 +107,21 @@
             "items": [
               {
                 "type": "Text",
-                "text": "المتبقي للإمساك\n${payload.ramadan.imsakCountdown}",
+                "text": "${payload.ramadan.imsakTargetEpoch == null ? 'غير متاح' : Math.max(0, payload.ramadan.imsakTargetEpoch - localTime) <= 0 ? 'حان الموعد' : 'باقي ' + Math.floor(Math.max(0, payload.ramadan.imsakTargetEpoch - localTime) / 3600000) + ' ساعة و' + Math.floor(Math.max(0, payload.ramadan.imsakTargetEpoch - localTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor(Math.max(0, payload.ramadan.imsakTargetEpoch - localTime) % 60000 / 1000) + ' ثانية'}",
                 "fontSize": "18dp",
                 "color": "#D9EAF7",
                 "textAlign": "center",
-                "width": "48%"
+                "width": "48%",
+                "id": "imsakCountdown"
               },
               {
                 "type": "Text",
-                "text": "المتبقي للإفطار\n${payload.ramadan.iftarCountdown}",
+                "text": "${payload.ramadan.iftarTargetEpoch == null ? 'غير متاح' : Math.max(0, payload.ramadan.iftarTargetEpoch - localTime) <= 0 ? 'حان الموعد' : 'باقي ' + Math.floor(Math.max(0, payload.ramadan.iftarTargetEpoch - localTime) / 3600000) + ' ساعة و' + Math.floor(Math.max(0, payload.ramadan.iftarTargetEpoch - localTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor(Math.max(0, payload.ramadan.iftarTargetEpoch - localTime) % 60000 / 1000) + ' ثانية'}",
                 "fontSize": "18dp",
                 "color": "#F0B429",
                 "textAlign": "center",
-                "width": "48%"
+                "width": "48%",
+                "id": "iftarCountdown"
               }
             ]
           },
@@ -142,5 +144,24 @@
         ]
       }
     ]
-  }
+  },
+  "handleTick": [
+    {
+      "minimumDelay": 1000,
+      "commands": [
+        {
+          "type": "SetValue",
+          "componentId": "imsakCountdown",
+          "property": "text",
+          "value": "${payload.ramadan.imsakTargetEpoch == null ? 'غير متاح' : Math.max(0, payload.ramadan.imsakTargetEpoch - localTime) <= 0 ? 'حان الموعد' : 'باقي ' + Math.floor(Math.max(0, payload.ramadan.imsakTargetEpoch - localTime) / 3600000) + ' ساعة و' + Math.floor(Math.max(0, payload.ramadan.imsakTargetEpoch - localTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor(Math.max(0, payload.ramadan.imsakTargetEpoch - localTime) % 60000 / 1000) + ' ثانية'}"
+        },
+        {
+          "type": "SetValue",
+          "componentId": "iftarCountdown",
+          "property": "text",
+          "value": "${payload.ramadan.iftarTargetEpoch == null ? 'غير متاح' : Math.max(0, payload.ramadan.iftarTargetEpoch - localTime) <= 0 ? 'حان الموعد' : 'باقي ' + Math.floor(Math.max(0, payload.ramadan.iftarTargetEpoch - localTime) / 3600000) + ' ساعة و' + Math.floor(Math.max(0, payload.ramadan.iftarTargetEpoch - localTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor(Math.max(0, payload.ramadan.iftarTargetEpoch - localTime) % 60000 / 1000) + ' ثانية'}"
+        }
+      ]
+    }
+  ]
 }
