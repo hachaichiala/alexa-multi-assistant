@@ -69,3 +69,9 @@ test('uses localized city metadata rather than a fixed Gabes label', () => {
   assert.match(source, /record\.arabicName \|\| record\.city/);
   assert.match(source, /getLocalDate\(new Date\(\), city\)/);
 });
+
+
+test('resolves Alexa city slot values through canonical names and registry aliases', () => {
+  assert.match(source, /findCityRecord\(requestedCity, cities\)/);
+  assert.match(source, /record\.arabicName \|\| record\.city/);
+});
