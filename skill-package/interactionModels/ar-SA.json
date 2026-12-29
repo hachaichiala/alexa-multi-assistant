@@ -48,6 +48,16 @@
           ]
         },
         {
+          "name": "AvailableCitiesIntent",
+          "slots": [],
+          "samples": [
+            "ما المدن المتاحة",
+            "ما المدن المدعومة",
+            "ما السنوات المتاحة للمواقيت",
+            "هل تتوفر مواقيت في مدينتي"
+          ]
+        },
+        {
           "name": "PreFajrReminderIntent",
           "slots": [],
           "samples": [
