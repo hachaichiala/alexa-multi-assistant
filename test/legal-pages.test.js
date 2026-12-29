@@ -48,3 +48,9 @@ test('deployment guide documents best-effort APL tick timing and device verifica
   assert.match(deployment, /absolute timestamps/i);
   assert.match(deployment, /physical Echo Show/i);
 });
+
+
+test('privacy policy discloses the saved user-confirmed Ramadan start date', () => {
+  assert.match(privacy, /Ramadan first-day date you confirm through the skill/i);
+  assert.match(privacy, /confirmation time and confirmation method/i);
+});
