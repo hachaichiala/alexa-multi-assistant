@@ -32,7 +32,8 @@ An Arabic-first Alexa skill for Ramadan prayer and fasting times, starting in Ga
 - Answers an Arabic intent for all six daily prayer times during the dates covered by the timetable.
 - Answers an Arabic availability intent with the registered cities and years only.
 - Resolves prayer data against the requested date's year. If no matching city/year dataset exists, schedule, countdown, and reminder requests return no timetable instead of using stale data.
-- Uses the Africa/Tunis time zone for date and countdown calculations.
+- Loads each user's saved city before timetable, countdown, display, and reminder calculations. The city registry supplies the authoritative IANA time zone and localized city label.
+- Uses the selected city's time zone for local dates, countdowns, and absolute pre-Fajr reminders. The default Gabes profile uses Africa/Tunis.
 - Answers Alexa intents for imsak, iftar, and countdown requests.
 - Provides an Arabic interaction model in `skill-package/interactionModels/ar-SA.json`.
 - Renders an Echo Show screen from `skill-package/apl-documents/ramadan-home.json`.
@@ -42,7 +43,8 @@ An Arabic-first Alexa skill for Ramadan prayer and fasting times, starting in Ga
 - Includes `skill-package/skill.json.template` with the APL interface and reminder permission configured as a deployment template.
 - Includes unit tests for timetable behavior, countdowns, Arabic interaction model, APL bindings, and reminder payload timing.
 
-## Persistent user settings\n\n- Stores per-user settings through the Alexa DynamoDB persistence adapter.\n- Derives the saved city timezone from the verified city registry. Users cannot save an unregistered city or override its timezone.\n- Stores the preference for the ten-minute pre-Fajr reminder. The default is off.\n- Supports Arabic voice commands to enable or disable the reminder preference. A successful reminder creation also records the preference as enabled.\n- The preference does not bypass Alexa permission or per-reminder confirmation. Alexa still asks the user to approve each dated reminder before creating it.\n- Configure `USER_SETTINGS_TABLE` and provision the DynamoDB table before deployment. See `docs/deployment.md`.\n\n## Reminder permission requirements
+## Persistent user settings\n\n- Stores per-user settings through the Alexa DynamoDB persistence adapter.\n- Derives the saved city timezone and Arabic display label from the verified city registry. Users cannot save an unregistered city or override its timezone.
+- Passes the saved city into every prayer-time and countdown lookup. Reminder requests store the selected city and time zone in the pending confirmation state.\n- Stores the preference for the ten-minute pre-Fajr reminder. The default is off.\n- Supports Arabic voice commands to enable or disable the reminder preference. A successful reminder creation also records the preference as enabled.\n- The preference does not bypass Alexa permission or per-reminder confirmation. Alexa still asks the user to approve each dated reminder before creating it.\n- Configure `USER_SETTINGS_TABLE` and provision the DynamoDB table before deployment. See `docs/deployment.md`.\n\n## Reminder permission requirements
 
 Alexa requires the skill to request the global Reminders read/write permission and obtain explicit customer consent for each reminder. The reminder payload builder, permission-gated API client, and in-session yes/no confirmation flow are implemented. The global reminder permission still needs enabling in the Alexa Developer Console. The Fajr timetable changes daily, so a fixed-time daily recurring reminder would not match the published timetable. The skill must schedule the specific day's reminder only after the customer approves its exact time.
 
