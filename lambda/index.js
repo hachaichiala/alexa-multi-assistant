@@ -319,6 +319,12 @@ const SetRamadanStartDateIntentHandler = {
   async handle(handlerInput) {
     const settings = await loadUserSettings(handlerInput);
     const startDate = Alexa.getSlotValue(handlerInput.requestEnvelope, 'StartDate');
+    if (!startDate) {
+      return handlerInput.responseBuilder
+        .speak('ما تاريخ أول يوم من رمضان حسب الإعلان المحلي؟')
+        .reprompt('اذكر تاريخ أول يوم من رمضان كاملاً.')
+        .getResponse();
+    }
     try {
       const validated = validateRamadanStartDate(startDate, settings.city, getDatasetForDate, getRamadanCalendar().year);
       const attributes = handlerInput.attributesManager.getSessionAttributes();
