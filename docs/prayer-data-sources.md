@@ -108,3 +108,6 @@ node scripts/validate-city-onboarding.js data/<city-year>-aladhan-candidate.json
 The report checks city and country identifiers, IANA timezone, provider coordinates, calculation-method range, source provenance, candidate trust status, and the complete Ramadan date/time sequence. Optional expected city, country, year, and timezone checks are available through the library API.
 
 A passing report means the candidate is structurally ready for human review only. It never means the timetable is religiously verified, and it never makes the candidate runtime-eligible. The runtime registry continues to reject calculated-unverified data. Confirm coordinates and compare the candidate with a local mosque or competent authority before a separate, documented approval.
+
+
+The AlAdhan import command now runs the city onboarding gate automatically and writes a separate JSON report under `reports/`. A candidate file is written only after all onboarding checks pass. The report is still a structural review aid, not religious or local-authority approval. The comparison workflow uploads the candidate, onboarding report, and timing comparison together as one evidence package. Neither the import nor the workflow updates the runtime registry.
