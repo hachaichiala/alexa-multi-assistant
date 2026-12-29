@@ -38,6 +38,26 @@
           ]
         },
         {
+          "name": "PreFajrReminderIntent",
+          "slots": [],
+          "samples": [
+            "أعد تنبيه الفجر",
+            "ذكرني قبل الفجر بعشر دقائق",
+            "اضبط تنبيه الإمساك",
+            "أريد تنبيها قبل الفجر"
+          ]
+        },
+        {
+          "name": "AMAZON.YesIntent",
+          "slots": [],
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NoIntent",
+          "slots": [],
+          "samples": []
+        },
+        {
           "name": "AMAZON.CancelIntent",
           "slots": [],
           "samples": []
