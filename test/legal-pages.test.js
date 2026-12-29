@@ -25,3 +25,18 @@ test('public legal page workflow is manual and blocks unresolved publisher place
   assert.match(workflow, /pages: write/);
   assert.match(workflow, /id-token: write/);
 });
+
+
+const deployment = fs.readFileSync(path.join(root, 'docs/deployment.md'), 'utf8');
+
+test('deployment guide distinguishes temporary mapped data from verified release data', () => {
+  assert.match(deployment, /temporary mapped 2027 dataset/i);
+  assert.match(deployment, /not a verified local 2027 timetable/i);
+  assert.match(deployment, /does not satisfy the production release gate/i);
+  assert.doesNotMatch(deployment, /user-approved 2027 timetable/i);
+});
+
+test('deployment guide uses real line breaks in the DynamoDB setup section', () => {
+  assert.match(deployment, /## 3\. Configure persistent user settings\n\n1\./);
+  assert.doesNotMatch(deployment, /\\\\n\\\\n1\. Create a DynamoDB/);
+});
