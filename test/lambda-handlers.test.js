@@ -86,3 +86,14 @@ test('provides separate Imsak and Iftar countdown values to the APL dashboard', 
   assert.match(serialized, /payload\\.ramadan\\.imsakCountdown/);
   assert.match(serialized, /payload\\.ramadan\\.iftarCountdown/);
 });
+
+
+test('supplies absolute event timestamps for a live APL countdown', () => {
+  assert.match(source, /function countdownTargetEpoch/);
+  assert.match(source, /imsakTargetEpoch: countdownTargetEpoch/);
+  assert.match(source, /iftarTargetEpoch: countdownTargetEpoch/);
+  const apl = require('../skill-package/apl-documents/ramadan-home.json');
+  assert.equal(apl.handleTick[0].minimumDelay, 1000);
+  assert.equal(apl.handleTick[0].commands.length, 2);
+  assert.match(JSON.stringify(apl), /localTime/);
+});
