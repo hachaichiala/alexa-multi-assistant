@@ -177,7 +177,7 @@ const AvailableCitiesIntentHandler = {
     return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
       Alexa.getIntentName(handlerInput.requestEnvelope) === 'AvailableCitiesIntent';
   },
-  handle(handlerInput) {
+  async handle(handlerInput) {
     const settings = await loadUserSettings(handlerInput);
     const availability = getTimetableAvailability(settings.city);
     const years = availability.years.length
