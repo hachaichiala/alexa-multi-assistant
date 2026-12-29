@@ -68,6 +68,21 @@ test('serves the approved 2026 reference as the 2027 Ramadan timetable', () => {
   assert.equal(getUpcomingPreFajr('2027-02-07').reminderTime, '05:29');
 });
 
+test('stops countdowns cleanly at the final published day without borrowing another date', () => {
+  const beforeFajr = getEventCountdown('imsak', new Date('2027-03-08T04:03:00.000Z'));
+  assert.equal(beforeFajr.date, '2027-03-08');
+  assert.equal(beforeFajr.time, '05:04');
+  assert.equal(beforeFajr.remaining.text, '0h 01m');
+
+  const atIftar = getEventCountdown('iftar', new Date('2027-03-08T17:31:00.000Z'));
+  assert.equal(atIftar.date, '2027-03-08');
+  assert.equal(atIftar.remaining.text, '0h 00m');
+
+  assert.equal(getEventCountdown('imsak', new Date('2027-03-08T04:05:00.000Z')), null);
+  assert.equal(getEventCountdown('iftar', new Date('2027-03-08T17:32:00.000Z')), null);
+  assert.equal(getDay('2027-03-09'), null);
+});
+
 test('exposes only city and years backed by registered timetable data', () => {
   assert.deepEqual(getTimetableAvailability(), {
     city: 'Gabes',
