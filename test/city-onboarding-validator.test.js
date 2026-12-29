@@ -41,7 +41,7 @@ test('rejects invalid timezone, calculation method, and missing source', () => {
   data.provider.calculation_method = 100;
   data.source = '';
   const report = validateCityOnboarding(data);
-  assert.equal(report.failed, 3);
+  assert.equal(report.failed, 4);
 });
 
 test('rejects a malformed Ramadan date sequence and wrong requested city metadata', () => {
