@@ -74,3 +74,24 @@ For the current 2027 target, the provisional dates and the absence of a verified
 Use GitHub Actions, workflow `Prepare AlAdhan city candidate`, to fetch an API candidate for a city and year. Enter verified coordinates and the correct calculation method. Download the candidate and onboarding report from the workflow artifact.
 
 The artifact is review material only. Compare it with an authoritative local timetable, complete the human approval process, and prepare a separate registry proposal before any runtime activation.
+
+
+## Update Ramadan and Eid dates after the official announcement
+
+Use the calendar update command after the dates are announced. The command validates both Gregorian dates, checks that Eid falls 29 or 30 days after the first day, and requires an explicit status and source.
+
+Preview without changing the file:
+
+```sh
+npm run calendar:update -- --start-date=YYYY-MM-DD --eid-date=YYYY-MM-DD --status=official --source="Official announcement"
+```
+
+Apply the validated dates:
+
+```sh
+npm run calendar:update -- --start-date=YYYY-MM-DD --eid-date=YYYY-MM-DD --status=official --source="Official announcement" --apply
+npm test
+npm run release:readiness
+```
+
+Review and commit `data/ramadan-calendar-settings.json`, then rebuild and redeploy the Lambda package. The date update does not change prayer timetable rows or promote an unverified timetable.
