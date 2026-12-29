@@ -9,10 +9,11 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check lambda/index.js && node --check src/timetable.js && node --check src/countdown.js && node --check src/ramadan-service.js && node --check src/ramadan-calendar.js && node --check src/dataset-registry.js && node --check src/reminders.js && node --check src/reminders-api.js && node --check src/dataset-validator.js && node --check scripts/validate-dataset.js",
+    "check": "node --check lambda/index.js && node --check src/timetable.js && node --check src/countdown.js && node --check src/ramadan-service.js && node --check src/ramadan-calendar.js && node --check src/dataset-registry.js && node --check src/reminders.js && node --check src/reminders-api.js && node --check src/dataset-validator.js && node --check scripts/validate-dataset.js && node --check src/user-settings.js",
     "validate:reference-data": "node scripts/validate-dataset.js data/gabes-2026-ramadan.json"
   },
   "dependencies": {
-    "ask-sdk-core": "^2.14.0"
+    "ask-sdk-core": "^2.14.0",
+    "ask-sdk-dynamodb-persistence-adapter": "^2.14.0"
   }
 }
