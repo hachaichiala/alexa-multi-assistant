@@ -174,5 +174,5 @@ test('routes all fasting calculations through the user-confirmed Ramadan start d
 test('asks for a date when the Ramadan confirmation intent has no date slot', () => {
   assert.match(source, /if \(!startDate\)/);
   assert.match(source, /ما تاريخ أول يوم من رمضان حسب الإعلان المحلي/);
-  assert.match(source, /اذكر تاريخ أول يوم من رمضان كاملاً/);
+  assert.match(source, /قل: أول يوم رمضان هو، ثم اذكر التاريخ كاملاً/);
 });
