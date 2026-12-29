@@ -41,7 +41,7 @@ test("switches to the next published day after today's iftar", () => {
 });
 
 test('selects the current pre-Fajr reminder before its scheduled time', () => {
-  const instant = new Date('2026-02-16T23:00:00.000Z');
+  const instant = new Date('2026-02-16T20:00:00.000Z');
   const result = getUpcomingPreFajr(instant);
   assert.equal(result.date, '2026-02-17');
   assert.equal(result.reminderTime, '05:29');
