@@ -22,6 +22,8 @@ jobs:
         run: npm run check
       - name: Run unit tests
         run: npm test
+      - name: Validate reference timetable data
+        run: npm run validate:reference-data
       - name: Package Lambda deployment bundle
         run: |
           mkdir -p dist
