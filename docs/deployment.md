@@ -47,3 +47,16 @@ Do not add prayer times as environment variables. The current Gabes timetable sh
 - The interaction model uses `ar-SA`. Do not claim a Tunisia-specific Alexa locale unless Amazon lists and supports one for the target marketplace.
 - Replace the privacy policy and terms URLs with real public pages controlled by the publisher. Do not submit the placeholders.
 - A successful GitHub build is not an AWS deployment and does not verify behavior on a physical Echo device.
+
+
+## Keep city recognition synchronized
+
+When a new city passes the full human approval process and a maintainer adds its verified dataset to `data/registry.json`, update the Arabic city slot before release:
+
+```sh
+npm run sync:city-slot
+npm run check:city-slot
+npm test
+```
+
+Commit the generated `skill-package/interactionModels/ar-SA.json` with the registry change. CI checks the slot against the registry. A city must have approved runtime data before appearing in this slot.
