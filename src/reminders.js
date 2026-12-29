@@ -4,13 +4,13 @@ const TIME_ZONE = 'Africa/Tunis';
 const REMINDER_LOCALE = 'ar-SA';
 
 function validateTime(value) {
-  if (typeof value !== 'string' || !/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(value)) {
+  if (typeof value !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) {
     throw new TypeError('fajr must use HH:MM in 24-hour time.');
   }
 }
 
 function buildPreFajrReminder({ date, fajr, requestTime }) {
-  if (typeof date !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     throw new TypeError('date must use YYYY-MM-DD.');
   }
   validateTime(fajr);
@@ -25,7 +25,7 @@ function buildPreFajrReminder({ date, fajr, requestTime }) {
     String(total % 60).padStart(2, '0');
 
   return Object.freeze({
-    requestTime: new Date(requestTime).toISOString().replace(/\\.\\d{3}Z$/, 'Z'),
+    requestTime: new Date(requestTime).toISOString().replace(/\.\d{3}Z$/, 'Z'),
     trigger: {
       type: 'SCHEDULED_ABSOLUTE',
       scheduledTime: reminderDate + 'T' + reminderTime + ':00',
