@@ -80,3 +80,6 @@ The manual workflow `.github/workflows/compare-aladhan.yml` fetches a fresh AlAd
 Run it from GitHub Actions using **Compare AlAdhan prayer data** and keep the default settings for the 2026 reference comparison. The workflow expects a matching file named `data/gabes-YYYY-ramadan.json`; years without a local reference are not comparable through this workflow. Use verified coordinates before treating the result as meaningful.
 
 Review the artifact's candidate metadata and comparison report. The candidate remains `calculated-unverified`. A successful workflow proves only that the API data was fetched and structurally compared, not that the times are approved for local religious use.
+
+
+If AlAdhan's annual calendar endpoint returns an unsuccessful API payload while HTTP remains available, the importer retries through the 12 documented monthly calendar endpoints and combines their results. The selected source route is recorded in candidate metadata. A failed monthly request stops the import with the failing month and API status; incomplete data is never written.
