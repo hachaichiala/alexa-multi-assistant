@@ -1,6 +1,7 @@
 'use strict';
 
 const DEFAULT_REMINDER_MINUTES = 10;
+const { isValidDate } = require('./ramadan-user-calendar');
 
 function findCityRecord(requestedCity, cities = []) {
   const normalized = typeof requestedCity === 'string' ? requestedCity.trim().toLocaleLowerCase() : '';
@@ -21,7 +22,11 @@ function normalizeUserSettings(settings = {}, cities = []) {
       country: null,
       timezone: null,
       preFajrReminderEnabled: false,
-      reminderMinutes: DEFAULT_REMINDER_MINUTES
+      reminderMinutes: DEFAULT_REMINDER_MINUTES,
+      ramadanStartDate: null,
+      ramadanStartDateStatus: null,
+      ramadanStartDateSource: null,
+      ramadanStartDateConfirmedAt: null
     });
   }
 
@@ -30,7 +35,13 @@ function normalizeUserSettings(settings = {}, cities = []) {
     country: cityRecord.country,
     timezone: cityRecord.timezone,
     preFajrReminderEnabled: settings.preFajrReminderEnabled === true,
-    reminderMinutes: DEFAULT_REMINDER_MINUTES
+    reminderMinutes: DEFAULT_REMINDER_MINUTES,
+    ramadanStartDate: isValidDate(settings.ramadanStartDate) ? settings.ramadanStartDate : null,
+    ramadanStartDateStatus: settings.ramadanStartDateStatus === 'user-confirmed' ? 'user-confirmed' : null,
+    ramadanStartDateSource: typeof settings.ramadanStartDateSource === 'string'
+      ? settings.ramadanStartDateSource.slice(0, 200) : null,
+    ramadanStartDateConfirmedAt: typeof settings.ramadanStartDateConfirmedAt === 'string'
+      ? settings.ramadanStartDateConfirmedAt : null
   });
 }
 
@@ -58,6 +69,37 @@ function updateUserSettings(current = {}, changes = {}, cities = []) {
       throw new TypeError('Pre-Fajr reminder preference must be boolean.');
     }
     next.preFajrReminderEnabled = changes.preFajrReminderEnabled;
+  }
+
+  if (Object.hasOwn(changes, 'ramadanStartDate')) {
+    if (changes.ramadanStartDate !== null && !isValidDate(changes.ramadanStartDate)) {
+      throw new TypeError('Ramadan start date must be a valid YYYY-MM-DD date.');
+    }
+    next.ramadanStartDate = changes.ramadanStartDate;
+  }
+
+  if (Object.hasOwn(changes, 'ramadanStartDateStatus')) {
+    if (changes.ramadanStartDateStatus !== null && changes.ramadanStartDateStatus !== 'user-confirmed') {
+      throw new TypeError('Ramadan start date status must be user-confirmed or null.');
+    }
+    next.ramadanStartDateStatus = changes.ramadanStartDateStatus;
+  }
+
+  if (Object.hasOwn(changes, 'ramadanStartDateSource')) {
+    if (changes.ramadanStartDateSource !== null &&
+        (typeof changes.ramadanStartDateSource !== 'string' || !changes.ramadanStartDateSource.trim())) {
+      throw new TypeError('Ramadan start date source must be a non-empty string or null.');
+    }
+    next.ramadanStartDateSource = changes.ramadanStartDateSource;
+  }
+
+  if (Object.hasOwn(changes, 'ramadanStartDateConfirmedAt')) {
+    if (changes.ramadanStartDateConfirmedAt !== null &&
+        (typeof changes.ramadanStartDateConfirmedAt !== 'string' ||
+         Number.isNaN(Date.parse(changes.ramadanStartDateConfirmedAt)))) {
+      throw new TypeError('Ramadan start date confirmation timestamp must be valid or null.');
+    }
+    next.ramadanStartDateConfirmedAt = changes.ramadanStartDateConfirmedAt;
   }
 
   return normalizeUserSettings(next, available);
