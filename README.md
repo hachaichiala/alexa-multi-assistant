@@ -64,3 +64,7 @@ The supplied 2026 Gabes prayer calendar is the reference source. The duplicate 2
 - Follow `docs/deployment.md` to configure AWS Lambda and Alexa Developer Console.
 - AWS deployment, skill account configuration, live reminder permission flow, and physical Echo Show testing remain outstanding.
 - The current dataset covers Gabes Ramadan 2026 only. A verified current-year timetable and city selection are required before a current production release.
+
+### Available city and year selection
+
+The registry exposes `getAvailableCities()` and `getAvailableYears(city)` for application and Alexa setup flows. Only registered city/year pairs are selectable. Unknown pairs return no dataset and are never substituted with another city's or year's prayer times. Registry entries are checked for unique identifiers, unique city/year pairs, valid IANA time zones, and safe JSON filenames confined to `data/`.
