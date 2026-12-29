@@ -9,7 +9,8 @@ function main() {
   const registry = JSON.parse(fs.readFileSync(path.join(root, 'data/registry.json'), 'utf8'));
   const ramadanSettings = JSON.parse(fs.readFileSync(path.join(root, 'data/ramadan-calendar-settings.json'), 'utf8'));
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'skill-package/skill.json.template'), 'utf8'));
-  const report = validateReleaseReadiness({ registry, ramadanSettings, manifest });
+  const interactionModel = JSON.parse(fs.readFileSync(path.join(root, 'skill-package/interactionModels/ar-SA.json'), 'utf8'));
+  const report = validateReleaseReadiness({ registry, ramadanSettings, manifest, interactionModel });
   const outputIndex = process.argv.indexOf('--output');
 
   if (outputIndex >= 0) {
