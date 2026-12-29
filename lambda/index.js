@@ -8,6 +8,7 @@ const { getDay, getEventCountdown, getLocalDate, getUpcomingPreFajr, getTimetabl
 const { buildPreFajrReminder } = require('../src/reminders');
 const { createReminder } = require('../src/reminders-api');
 const { localDateTimeToEpoch } = require('../src/apl-countdown');
+const { isDuplicateReminder, createReminderRecord } = require('../src/reminder-record');
 
 const REMINDER_PERMISSION = 'alexa::alerts:reminders:skill:readwrite';
 const aplDocument = require('../skill-package/apl-documents/ramadan-home.json');
@@ -28,6 +29,18 @@ async function saveUserSettings(handlerInput, changes) {
   handlerInput.attributesManager.setPersistentAttributes(attributes);
   await handlerInput.attributesManager.savePersistentAttributes();
   return attributes.userSettings;
+}
+
+async function loadReminderRecord(handlerInput) {
+  const attributes = await handlerInput.attributesManager.getPersistentAttributes();
+  return attributes.preFajrReminderRecord || null;
+}
+
+async function saveReminderRecord(handlerInput, record) {
+  const attributes = await handlerInput.attributesManager.getPersistentAttributes();
+  attributes.preFajrReminderRecord = record;
+  handlerInput.attributesManager.setPersistentAttributes(attributes);
+  await handlerInput.attributesManager.savePersistentAttributes();
 }
 
 function cityLabel(city) {
@@ -384,6 +397,14 @@ const YesIntentHandler = {
         timeZone: pending.timeZone || 'Africa/Tunis',
         requestTime: new Date().toISOString()
       });
+      const existingReminder = await loadReminderRecord(handlerInput);
+      if (isDuplicateReminder(existingReminder, pending)) {
+        delete attributes.pendingPreFajrReminder;
+        handlerInput.attributesManager.setSessionAttributes(attributes);
+        return handlerInput.responseBuilder
+          .speak('تنبيه الفجر لهذا اليوم مضبوط مسبقاً عند الساعة ' + pending.reminderTime + '. لن أضيف تنبيهاً مكرراً.')
+          .getResponse();
+      }
       await createReminder({
         apiEndpoint: system.apiEndpoint,
         apiAccessToken: system.apiAccessToken,
@@ -391,6 +412,7 @@ const YesIntentHandler = {
         globalPermissionGranted: true,
         userConfirmed: true
       });
+      await saveReminderRecord(handlerInput, createReminderRecord(pending, reminder));
       delete attributes.pendingPreFajrReminder;
       handlerInput.attributesManager.setSessionAttributes(attributes);
       await saveUserSettings(handlerInput, { preFajrReminderEnabled: true });
