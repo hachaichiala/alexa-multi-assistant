@@ -61,6 +61,14 @@ The supplied 2026 Gabes prayer calendar is the reference source. The duplicate 2
 - AWS Lambda
 - Node.js built-in test runner
 
+## External prayer-time import
+
+- Provides an isolated AlAdhan annual-calendar importer using explicit coordinates, timezone, and calculation method 18 for Tunisia by default.
+- Imports Hijri month 9 into a candidate dataset and validates all six prayer times and the 29/30-day sequence.
+- Marks API output as `calculated-unverified`. The importer never adds a city/year to the active registry.
+- The Alexa runtime remains independent of live API availability and uses registered local datasets only.
+- See `docs/prayer-data-sources.md` for the import command, trust rules, and review requirements.
+
 ## Deployment status
 
 - GitHub Actions validates the code and builds the `alexa-ramadan-lambda` ZIP artifact.
