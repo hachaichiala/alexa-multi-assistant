@@ -1,0 +1,113 @@
+{
+  "type": "APL",
+  "version": "1.7",
+  "mainTemplate": {
+    "parameters": [
+      "payload"
+    ],
+    "items": [
+      {
+        "type": "Container",
+        "width": "100vw",
+        "height": "100vh",
+        "justifyContent": "center",
+        "alignItems": "center",
+        "backgroundColor": "#102A43",
+        "padding": 32,
+        "items": [
+          {
+            "type": "Text",
+            "text": "مساعد رمضان",
+            "fontSize": "36dp",
+            "fontWeight": "bold",
+            "color": "#FFFFFF",
+            "textAlign": "center"
+          },
+          {
+            "type": "Text",
+            "text": "${payload.ramadan.city}",
+            "fontSize": "24dp",
+            "color": "#D9EAF7",
+            "textAlign": "center",
+            "paddingTop": 12
+          },
+          {
+            "type": "Text",
+            "text": "${payload.ramadan.date}",
+            "fontSize": "20dp",
+            "color": "#D9EAF7",
+            "textAlign": "center",
+            "paddingTop": 8
+          },
+          {
+            "type": "Container",
+            "direction": "row",
+            "width": "100%",
+            "justifyContent": "spaceAround",
+            "paddingTop": 36,
+            "items": [
+              {
+                "type": "Container",
+                "width": "45%",
+                "padding": 20,
+                "borderRadius": 16,
+                "backgroundColor": "#FFFFFF",
+                "items": [
+                  {
+                    "type": "Text",
+                    "text": "الإمساك",
+                    "fontSize": "22dp",
+                    "color": "#102A43",
+                    "textAlign": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "text": "${payload.ramadan.imsak}",
+                    "fontSize": "34dp",
+                    "fontWeight": "bold",
+                    "color": "#102A43",
+                    "textAlign": "center",
+                    "paddingTop": 10
+                  }
+                ]
+              },
+              {
+                "type": "Container",
+                "width": "45%",
+                "padding": 20,
+                "borderRadius": 16,
+                "backgroundColor": "#F0B429",
+                "items": [
+                  {
+                    "type": "Text",
+                    "text": "الإفطار",
+                    "fontSize": "22dp",
+                    "color": "#102A43",
+                    "textAlign": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "text": "${payload.ramadan.iftar}",
+                    "fontSize": "34dp",
+                    "fontWeight": "bold",
+                    "color": "#102A43",
+                    "textAlign": "center",
+                    "paddingTop": 10
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Text",
+            "text": "${payload.ramadan.status}",
+            "fontSize": "22dp",
+            "color": "#FFFFFF",
+            "textAlign": "center",
+            "paddingTop": 32
+          }
+        ]
+      }
+    ]
+  }
+}
