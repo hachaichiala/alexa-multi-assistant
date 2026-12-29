@@ -111,3 +111,20 @@ A passing report means the candidate is structurally ready for human review only
 
 
 The AlAdhan import command now runs the city onboarding gate automatically and writes a separate JSON report under `reports/`. A candidate file is written only after all onboarding checks pass. The report is still a structural review aid, not religious or local-authority approval. The comparison workflow uploads the candidate, onboarding report, and timing comparison together as one evidence package. Neither the import nor the workflow updates the runtime registry.
+
+
+## Auditable timing-difference review
+
+After generating the comparison JSON, run:
+
+```sh
+node scripts/review-prayer-comparison.js \
+  reports/gabes-2026-aladhan-comparison.json \
+  reports/gabes-2026-review.json
+```
+
+The review report applies default screening thresholds in minutes: Fajr 2, sunrise 5, Dhuhr 5, Asr 5, Maghrib 2, and Isha 5. A difference exactly equal to a threshold passes that individual check. A larger absolute difference requires human review. These are conservative engineering review triggers, not religious rulings or automatic correction values.
+
+The report also flags unmatched Gregorian dates and missing prayer values. A source-conflict date stays visible as an excluded informational finding and does not contribute timing-difference flags. If no dates overlap, the report status is FAIL. Otherwise, unresolved coverage or timing findings produce REVIEW_REQUIRED. PASS means only that the supplied comparison has no findings under this screening policy.
+
+The report never changes prayer times, never changes candidate verification, and never promotes a dataset into the runtime registry. Human review against the issuing local authority remains mandatory before approval. The GitHub comparison workflow uploads this review JSON with the candidate and comparison evidence.
