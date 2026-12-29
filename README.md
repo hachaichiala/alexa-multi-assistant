@@ -11,6 +11,14 @@ An Arabic-first Alexa skill for Ramadan prayer and fasting times, starting in Ga
 - Arabic is the first language. French and English support are planned.
 - Echo Show support uses Alexa Presentation Language (APL), alongside voice interaction.
 
+## Ramadan date announcement and manual correction
+
+- Stores the provisional 2027 Ramadan start as 2 February 2027 and Eid al-Fitr as 9 March 2027, pending the official announcement.
+- Keeps announcement dates separate from daily prayer times. The 2027 prayer timetable is not yet verified or included.
+- Supports manual correction through `RAMADAN_START_DATE` and `RAMADAN_EID_DATE` environment variables in `YYYY-MM-DD` format, or by editing `data/ramadan-calendar-settings.json` and redeploying.
+- Exposes the configured dates and calculated weekdays through `getRamadanCalendar()`.
+- The supplied start date, 2 February 2027, falls on Tuesday rather than Monday. The start and Eid dates are 35 days apart. Confirm the intended first day before publication.
+
 ## Current implementation
 
 - Reads the supplied Gabes 2026 Ramadan timetable, including Fajr, sunrise, Dhuhr, Asr, Maghrib, and Isha.
