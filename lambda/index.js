@@ -108,6 +108,27 @@ const CountdownIntentHandler = {
 };
 
 
+const PrayerTimesIntentHandler = {
+  canHandle(handlerInput) {
+    return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
+      Alexa.getIntentName(handlerInput.requestEnvelope) === 'PrayerTimesIntent';
+  },
+  handle(handlerInput) {
+    const day = getDay();
+    if (!day || !day.sunrise || !day.dhuhr || !day.asr || !day.isha) {
+      return handlerInput.responseBuilder
+        .speak('لا تتوفر لدي جميع مواقيت الصلاة لهذا التاريخ في قابس.')
+        .getResponse();
+    }
+    const speech = 'مواقيت الصلاة اليوم في قابس: الفجر ' + day.fajr +
+      '، الشروق ' + day.sunrise + '، الظهر ' + day.dhuhr +
+      '، العصر ' + day.asr + '، المغرب ' + day.maghrib +
+      '، والعشاء ' + day.isha + '.';
+    const responseBuilder = handlerInput.responseBuilder.speak(speech);
+    return addRamadanDisplay(handlerInput, responseBuilder, day, 'مواقيت الصلاة اليوم').getResponse();
+  }
+};
+
 const PreFajrReminderIntentHandler = {
   canHandle(handlerInput) {
     return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
@@ -210,7 +231,7 @@ const HelpIntentHandler = {
   },
   handle(handlerInput) {
     return handlerInput.responseBuilder
-      .speak('اسألني عن وقت الإمساك أو موعد الإفطار أو الوقت المتبقي لهما في قابس.')
+      .speak('اسألني عن مواقيت الصلاة أو وقت الإمساك أو موعد الإفطار أو الوقت المتبقي لهما في قابس.')
       .reprompt('كيف أساعدك؟')
       .getResponse();
   }
@@ -260,6 +281,7 @@ exports.handler = Alexa.SkillBuilders.custom()
     ImsakIntentHandler,
     IftarIntentHandler,
     CountdownIntentHandler,
+    PrayerTimesIntentHandler,
     PreFajrReminderIntentHandler,
     YesIntentHandler,
     NoIntentHandler,
