@@ -66,6 +66,15 @@ function nextCountdownTargetEpoch(event, now, city) {
 function addRamadanDisplay(handlerInput, responseBuilder, day, status, city = 'Gabes') {
   const interfaces = Alexa.getSupportedInterfaces(handlerInput.requestEnvelope);
   if (!interfaces['Alexa.Presentation.APL']) return responseBuilder;
+  const now = new Date();
+  const timeZone = getTimeZone(city);
+  const hasDay = Boolean(day && day.date && day.imsak && day.maghrib);
+  const imsakTodayTargetEpoch = hasDay
+    ? localDateTimeToEpoch(day.date, day.imsak, timeZone)
+    : null;
+  const iftarTodayTargetEpoch = hasDay
+    ? localDateTimeToEpoch(day.date, day.maghrib, timeZone)
+    : null;
   responseBuilder.addDirective({
     type: 'Alexa.Presentation.APL.RenderDocument',
     token: 'ramadan-home',
@@ -74,15 +83,18 @@ function addRamadanDisplay(handlerInput, responseBuilder, day, status, city = 'G
       payload: {
         ramadan: {
           city: cityLabel(city),
-          date: getLocalDate(new Date(), city),
+          date: getLocalDate(now, city),
+          hijriDayLabel: day && Number.isInteger(day.hijri_day) ? 'اليوم ' + day.hijri_day + ' من رمضان' : 'التاريخ الهجري غير متاح',
           imsak: day ? day.imsak : '--:--',
           iftar: day ? day.iftar : '--:--',
           imsakCountdown: countdownLabel('imsak', city),
           iftarCountdown: countdownLabel('iftar', city),
-          imsakTargetEpoch: countdownTargetEpoch('imsak', new Date(), city),
-          iftarTargetEpoch: countdownTargetEpoch('iftar', new Date(), city),
-          imsakNextTargetEpoch: nextCountdownTargetEpoch('imsak', new Date(), city),
-          iftarNextTargetEpoch: nextCountdownTargetEpoch('iftar', new Date(), city),
+          imsakTargetEpoch: countdownTargetEpoch('imsak', now, city),
+          iftarTargetEpoch: countdownTargetEpoch('iftar', now, city),
+          imsakNextTargetEpoch: nextCountdownTargetEpoch('imsak', now, city),
+          iftarNextTargetEpoch: nextCountdownTargetEpoch('iftar', now, city),
+          imsakTodayTargetEpoch,
+          iftarTodayTargetEpoch,
           prayerTimes: day && day.sunrise && day.dhuhr && day.asr && day.isha
             ? 'الفجر ' + day.fajr + '  |  الشروق ' + day.sunrise + '  |  الظهر ' + day.dhuhr +
               '  |  العصر ' + day.asr + '  |  المغرب ' + day.maghrib + '  |  العشاء ' + day.isha
