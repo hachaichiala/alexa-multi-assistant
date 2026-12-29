@@ -139,7 +139,7 @@
           },
           {
             "type": "Text",
-            "text": "${payload.ramadan.imsakTodayTargetEpoch == null || payload.ramadan.iftarTodayTargetEpoch == null ? 'حالة الصيام غير متاحة' : utcTime < payload.ramadan.imsakTodayTargetEpoch ? 'لم يبدأ الصيام بعد' : utcTime < payload.ramadan.iftarTodayTargetEpoch ? 'وقت الصيام' : 'انتهى صيام اليوم'}",
+            "text": "${utcTime >= payload.ramadan.nextDayStartEpoch ? (payload.ramadan.nextDayImsakTargetEpoch == null || payload.ramadan.nextDayIftarTargetEpoch == null ? 'خارج جدول رمضان' : utcTime < payload.ramadan.nextDayImsakTargetEpoch ? 'لم يبدأ الصيام بعد' : utcTime < payload.ramadan.nextDayIftarTargetEpoch ? 'وقت الصيام' : 'انتهى صيام اليوم') : payload.ramadan.imsakTodayTargetEpoch == null || payload.ramadan.iftarTodayTargetEpoch == null ? 'حالة الصيام غير متاحة' : utcTime < payload.ramadan.imsakTodayTargetEpoch ? 'لم يبدأ الصيام بعد' : utcTime < payload.ramadan.iftarTodayTargetEpoch ? 'وقت الصيام' : 'انتهى صيام اليوم'}",
             "fontSize": "22dp",
             "fontWeight": "bold",
             "color": "#FFFFFF",
@@ -188,7 +188,7 @@
           "type": "SetValue",
           "componentId": "fastingStatus",
           "property": "text",
-          "value": "${payload.ramadan.imsakTodayTargetEpoch == null || payload.ramadan.iftarTodayTargetEpoch == null ? 'حالة الصيام غير متاحة' : utcTime < payload.ramadan.imsakTodayTargetEpoch ? 'لم يبدأ الصيام بعد' : utcTime < payload.ramadan.iftarTodayTargetEpoch ? 'وقت الصيام' : utcTime < payload.ramadan.nextDayStartEpoch ? 'انتهى صيام اليوم' : payload.ramadan.nextDayImsakTargetEpoch == null || payload.ramadan.nextDayIftarTargetEpoch == null ? 'خارج جدول رمضان' : utcTime < payload.ramadan.nextDayImsakTargetEpoch ? 'لم يبدأ الصيام بعد' : utcTime < payload.ramadan.nextDayIftarTargetEpoch ? 'وقت الصيام' : 'انتهى صيام اليوم'}"
+          "value": "${utcTime >= payload.ramadan.nextDayStartEpoch ? (payload.ramadan.nextDayImsakTargetEpoch == null || payload.ramadan.nextDayIftarTargetEpoch == null ? 'خارج جدول رمضان' : utcTime < payload.ramadan.nextDayImsakTargetEpoch ? 'لم يبدأ الصيام بعد' : utcTime < payload.ramadan.nextDayIftarTargetEpoch ? 'وقت الصيام' : 'انتهى صيام اليوم') : payload.ramadan.imsakTodayTargetEpoch == null || payload.ramadan.iftarTodayTargetEpoch == null ? 'حالة الصيام غير متاحة' : utcTime < payload.ramadan.imsakTodayTargetEpoch ? 'لم يبدأ الصيام بعد' : utcTime < payload.ramadan.iftarTodayTargetEpoch ? 'وقت الصيام' : 'انتهى صيام اليوم'}"
         },
         {
           "type": "SetValue",
