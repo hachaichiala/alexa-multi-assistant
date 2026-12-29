@@ -19,6 +19,13 @@ An Arabic-first Alexa skill for Ramadan prayer and fasting times, starting in Ga
 - Exposes the configured dates and calculated weekdays through `getRamadanCalendar()`.
 - The provisional dates are 29 days apart, corresponding to a 29-day Ramadan. Both dates remain subject to the official announcement.
 
+## City and year timetable registry
+
+- `data/registry.json` lists available city/year datasets with country, IANA time zone, source, status, and data-file reference.
+- `src/dataset-registry.js` loads only registered datasets and validates every timetable day before use.
+- The initial registry contains Gabes 2026 only. Selecting a city/year without a registered timetable returns no dataset and the Lambda service fails clearly rather than borrowing another year's prayer times.
+- Set `RAMADAN_CITY` and `RAMADAN_TIMETABLE_YEAR` to select a registered timetable. The defaults remain Gabes 2026 for the existing reference-data tests.
+
 ## Current implementation
 
 - Reads the supplied Gabes 2026 Ramadan timetable, including Fajr, sunrise, Dhuhr, Asr, Maghrib, and Isha.
