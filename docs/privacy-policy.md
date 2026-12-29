@@ -13,6 +13,7 @@ When you use the Ramadan Assistant Alexa skill, Amazon Alexa processes your voic
 - Your Alexa user identifier, used by the Alexa persistence adapter to associate your preferences with your account.
 - Your selected city, so the skill uses the registered timetable and local timezone.
 - Your pre-Fajr reminder preference.
+- The Ramadan first-day date you confirm through the skill, plus the confirmation time and confirmation method.
 - The date and time of the last pre-Fajr reminder successfully created by the skill, to avoid creating the same reminder twice.
 
 The skill does not request your phone number, address, contacts, payment details, or precise device location.
@@ -23,6 +24,7 @@ The skill uses saved information only to:
 
 - Remember your selected registered city.
 - Remember whether you enabled the pre-Fajr reminder feature.
+- Apply your confirmed Ramadan start date to the timetable's Ramadan-day sequence and related fasting reminders.
 - Avoid duplicate reminder creation.
 - Respond to prayer-time, Imsak, Iftar, and countdown requests.
 
