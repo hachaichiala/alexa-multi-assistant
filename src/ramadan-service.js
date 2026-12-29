@@ -2,7 +2,7 @@
 
 const dataset = require('../data/gabes-2026-ramadan.json');
 const { getFastingTimes } = require('./timetable');
-const { minutesUntil, formatCountdown } = require('./countdown');
+const { formatCountdown } = require('./countdown');
 
 const TIME_ZONE = dataset.timezone || 'Africa/Tunis';
 
@@ -38,15 +38,36 @@ function getDay(date = new Date()) {
 }
 
 function getEventCountdown(event, date = new Date()) {
-  const day = getDay(date);
-  if (!day) return null;
-  const target = event === 'imsak' ? day.imsak : event === 'iftar' ? day.iftar : null;
-  if (!target) throw new RangeError('event must be imsak or iftar.');
-  const [hours, minutes] = target.split(':').map(Number);
+  if (event !== 'imsak' && event !== 'iftar') {
+    throw new RangeError('event must be imsak or iftar.');
+  }
+  const localDate = typeof date === 'string' ? date : getLocalDate(date);
+  const index = dataset.days.findIndex((entry) => entry.date === localDate);
+  if (index < 0) return null;
+
+  const now = typeof date === 'string' ? 0 : getLocalMinutes(date);
+  let targetDay = dataset.days[index];
+  let target = getFastingTimes(targetDay)[event];
+  let [hours, minutes] = target.split(':').map(Number);
+  let targetMinutes = hours * 60 + minutes;
+  let remainingMinutes;
+
+  if (typeof date === 'string' || now <= targetMinutes) {
+    remainingMinutes = targetMinutes - now;
+  } else {
+    targetDay = dataset.days[index + 1];
+    if (!targetDay) return null;
+    target = getFastingTimes(targetDay)[event];
+    [hours, minutes] = target.split(':').map(Number);
+    targetMinutes = hours * 60 + minutes;
+    remainingMinutes = 1440 - now + targetMinutes;
+  }
+
   return Object.freeze({
     event,
+    date: targetDay.date,
     time: target,
-    remaining: formatCountdown(minutesUntil(hours * 60 + minutes, getLocalMinutes(date)))
+    remaining: formatCountdown(remainingMinutes)
   });
 }
 
