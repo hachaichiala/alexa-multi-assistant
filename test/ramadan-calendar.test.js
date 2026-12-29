@@ -1,0 +1,41 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { isValidDate, weekdayOf, getRamadanCalendar } = require('../src/ramadan-calendar');
+
+test('accepts real Gregorian dates and rejects impossible dates', () => {
+  assert.equal(isValidDate('2027-02-02'), true);
+  assert.equal(isValidDate('2027-02-29'), false);
+  assert.equal(isValidDate('02/02/2027'), false);
+});
+
+test('reports weekdays for the configured provisional dates', () => {
+  assert.equal(weekdayOf('2027-02-02'), 'Tuesday');
+  assert.equal(weekdayOf('2027-03-09'), 'Tuesday');
+});
+
+test('loads the provisional Gabes dates and labels them provisional', () => {
+  const settings = getRamadanCalendar({});
+  assert.equal(settings.startDate, '2027-02-02');
+  assert.equal(settings.eidDate, '2027-03-09');
+  assert.equal(settings.status, 'provisional');
+});
+
+test('allows manual date changes through deployment environment settings', () => {
+  const settings = getRamadanCalendar({
+    RAMADAN_START_DATE: '2027-02-08',
+    RAMADAN_EID_DATE: '2027-03-09'
+  });
+  assert.equal(settings.startDate, '2027-02-08');
+  assert.equal(settings.startWeekday, 'Monday');
+  assert.equal(settings.status, 'manually-overridden');
+});
+
+test('rejects invalid or reversed manual date settings', () => {
+  assert.throws(() => getRamadanCalendar({ RAMADAN_START_DATE: '2027-02-30' }), /valid YYYY-MM-DD/);
+  assert.throws(() => getRamadanCalendar({
+    RAMADAN_START_DATE: '2027-03-10',
+    RAMADAN_EID_DATE: '2027-03-09'
+  }), /after the first day/);
+});
