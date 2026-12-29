@@ -100,6 +100,14 @@
           },
           {
             "type": "Text",
+            "text": "${payload.ramadan.prayerTimes}",
+            "fontSize": "18dp",
+            "color": "#FFFFFF",
+            "textAlign": "center",
+            "paddingTop": 20
+          },
+          {
+            "type": "Text",
             "text": "${payload.ramadan.status}",
             "fontSize": "22dp",
             "color": "#FFFFFF",
