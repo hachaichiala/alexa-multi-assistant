@@ -15,6 +15,7 @@ test('registers every custom and confirmation intent handler', () => {
     'ImsakIntentHandler',
     'IftarIntentHandler',
     'CountdownIntentHandler',
+    'PrayerTimesIntentHandler',
     'PreFajrReminderIntentHandler',
     'YesIntentHandler',
     'NoIntentHandler',
