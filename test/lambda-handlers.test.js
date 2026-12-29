@@ -55,7 +55,8 @@ test('keeps reminder preference changes behind explicit Arabic intents', () => {
 });
 
 test('help response mentions the pre-Fajr reminder status question', () => {
-  assert.match(source, /الوقت المتبقي لهما، ويمكنك السؤال عن آخر تنبيه للفجر/);
+  assert.match(source, /بعد الإعلان عن بداية رمضان/);
+  assert.match(source, /السؤال عن التاريخ المعتمد/);
 });
 
 test('reports the last successfully created pre-Fajr reminder without claiming current Alexa status', () => {
@@ -79,9 +80,9 @@ test('checks the saved reminder preference before requesting a dated reminder', 
 });
 
 test('passes each saved city into timetable and reminder calculations', () => {
-  assert.match(source, /getDay\(new Date\(\), city\)/);
-  assert.match(source, /getEventCountdown\(event, new Date\(\), city\)/);
-  assert.match(source, /getUpcomingPreFajr\(new Date\(\), settings\.city\)/);
+  assert.match(source, /getDay\(new Date\(\), city, calendarStartDate\)/);
+  assert.match(source, /getEventCountdown\(event, new Date\(\), city, calendarStartDate\)/);
+  assert.match(source, /getUpcomingPreFajr\(new Date\(\), settings\.city, calendarStartDate\)/);
   assert.match(source, /timeZone: pendingTimeZone/);
   assert.match(source, /getTimeZone\(settings\.city\)/);
 });
@@ -134,7 +135,7 @@ test('supplies absolute event timestamps for a live APL countdown', () => {
   assert.ok(components.some((component) => component.id === 'fastingStatus'));
   assert.match(JSON.stringify(apl), /وقت الصيام/);
   assert.match(JSON.stringify(apl), /لم يبدأ الصيام بعد/);
-  assert.match(source, /const nextDay = getDay\(nextDate, city\)/);
+  assert.match(source, /const nextDay = getDay\(nextDate, city, calendarStartDate\)/);
   assert.match(source, /const nextDayStartEpoch = localDateTimeToEpoch/);
   assert.match(source, /nextDayImsakTargetEpoch/);
   assert.match(source, /nextDayIftarTargetEpoch/);
