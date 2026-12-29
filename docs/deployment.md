@@ -19,7 +19,7 @@ The ZIP root must contain `lambda/index.js`, `src/`, `data/`, `skill-package/apl
 5. Set memory to 256 MB and timeout to 10 seconds as initial settings.
 6. Save the function and copy its full Lambda ARN.
 
-Do not add prayer times as environment variables. The Gabes 2026 timetable and a temporary mapped 2027 dataset ship in the ZIP. The temporary 2027 data uses the first 29 Ramadan-day rows from the 2026 reference for interim operation and testing only. It is not a verified local 2027 timetable and does not satisfy the production release gate. The provisional 2027 announcement dates are in `data/ramadan-calendar-settings.json`. After an official date announcement, set `RAMADAN_START_DATE` and `RAMADAN_EID_DATE` in Lambda environment variables using `YYYY-MM-DD`, or update the JSON file and rebuild/redeploy. Date updates do not alter prayer-time data.
+Do not add prayer times as environment variables. The Gabes 2026 timetable and a temporary mapped 2027 dataset ship in the ZIP. The temporary 2027 data uses the first 29 Ramadan-day rows from the 2026 reference for interim operation and testing only. It is not a verified local 2027 timetable and does not satisfy the production release gate. The provisional 2027 dates are in `data/ramadan-calendar-settings.json`. After the local announcement, each user confirms the first day through the Alexa skill. The skill stores the confirmed date in that user's DynamoDB settings and applies the timetable rows by Ramadan-day order. Normal user confirmation does not require environment-variable changes or redeployment.
 
 ## 3. Configure persistent user settings
 
@@ -55,7 +55,7 @@ The Echo Show countdown uses APL tick events and the device's UTC clock. Updates
 
 ## Important release limits
 
-- The temporary Gabes 2027 timetable is mapped from the 2026 reference for interim operation only. It is not verified local 2027 data. The user confirms the Ramadan first-day date through the Alexa skill after the local announcement. This confirmation is saved per Alexa user and shifts the timetable by Ramadan-day order.
+- The temporary Gabes 2027 timetable is mapped from the 2026 reference for interim operation only. It is not verified local 2027 data. The user confirms the Ramadan first-day date through the Alexa skill after the local announcement. This confirmation is saved per Alexa user and shifts the timetable by Ramadan-day order. The provisional Eid date remains separate and is not automatically certified by confirming the first day.
 - The calendar source has a one-minute discrepancy for 1 March 2026. The March-page values are selected and the discrepancy is documented in the data file.
 - The interaction model uses `ar-SA`. Do not claim a Tunisia-specific Alexa locale unless Amazon lists and supports one for the target marketplace.
 - Replace the privacy policy and terms URLs with real public pages controlled by the publisher. Do not submit the placeholders.
