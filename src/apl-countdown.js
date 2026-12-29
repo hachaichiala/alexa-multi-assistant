@@ -9,7 +9,11 @@ function localDateTimeToEpoch(date, time, timeZone) {
   }
   const [year, month, day] = date.split('-').map(Number);
   const [hour, minute] = time.split(':').map(Number);
-  if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59) {
+  const calendarCheck = new Date(Date.UTC(year, month - 1, day));
+  if (month < 1 || month > 12 || day < 1 || day > 31 ||
+      calendarCheck.getUTCFullYear() !== year ||
+      calendarCheck.getUTCMonth() !== month - 1 ||
+      calendarCheck.getUTCDate() !== day || hour > 23 || minute > 59) {
     throw new RangeError('date or time is outside the valid range.');
   }
   const targetUtc = Date.UTC(year, month - 1, day, hour, minute, 0);
