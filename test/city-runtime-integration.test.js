@@ -38,7 +38,7 @@ test('runtime city discovery, settings, and Alexa-facing availability share the 
   assert.deepEqual(cities.map((entry) => entry.city), ['Gabes']);
   assert.deepEqual(getTimetableAvailability('Gabes'), {
     city: 'Gabes',
-    years: [2026],
+    years: [2026, 2027],
     timeZone: 'Africa/Tunis'
   });
   assert.deepEqual(getTimetableAvailability('Sousse'), {
