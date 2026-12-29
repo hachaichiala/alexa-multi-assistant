@@ -10,6 +10,7 @@ function validateReleaseReadiness({
   registry,
   ramadanSettings,
   manifest,
+  interactionModel,
   targetYear,
   city
 } = {}) {
@@ -35,6 +36,10 @@ function validateReleaseReadiness({
     skillManifest.privacyAndCompliance.locales['ar-SA'];
   const permissions = skillManifest && skillManifest.permissions;
   const interfaces = customApi && customApi.interfaces;
+  const intents = interactionModel && interactionModel.interactionModel &&
+    interactionModel.interactionModel.languageModel &&
+    interactionModel.interactionModel.languageModel.intents;
+  const intentNames = Array.isArray(intents) ? intents.map((intent) => intent && intent.name) : [];
 
   const validPublicUrl = (value) => {
     try {
@@ -52,9 +57,10 @@ function validateReleaseReadiness({
       'The release target year must be valid.'),
     check('verified_prayer_dataset', trustedDataset,
       'A verified-local prayer timetable for the target city and year is required.'),
-    check('ramadan_dates_confirmed',
-      settings.status === 'confirmed' || settings.status === 'official',
-      'Ramadan and Eid dates must carry confirmed or official status.'),
+    check('ramadan_date_confirmation_flow',
+      intentNames.includes('SetRamadanStartDateIntent') &&
+      intentNames.includes('RamadanStartDateStatusIntent'),
+      'The Alexa skill must let users confirm and review the Ramadan start date after the local announcement.'),
     check('ramadan_dates_valid',
       isValidDate(settings.start_date) && isValidDate(settings.eid_date) &&
       settings.eid_date > settings.start_date,
