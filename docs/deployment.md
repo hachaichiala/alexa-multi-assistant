@@ -21,7 +21,7 @@ The ZIP root must contain `lambda/index.js`, `src/`, `data/`, `skill-package/apl
 
 Do not add prayer times as environment variables. The current Gabes timetable ships in the ZIP. The provisional 2027 announcement dates are in `data/ramadan-calendar-settings.json`. To apply the official announcement, set `RAMADAN_START_DATE` and `RAMADAN_EID_DATE` in Lambda environment variables using `YYYY-MM-DD`, or update the JSON file and rebuild/redeploy. The runtime validates both dates and exposes their weekdays. Changing these dates does not create a verified 2027 prayer timetable.
 
-## 3. Configure the Alexa skill
+## 3. Configure persistent user settings\n\n1. Create a DynamoDB table named `AlexaRamadanUserSettings` in the same AWS region as the Lambda function, unless you choose another name.\n2. Set the partition key to `id` with type String. The Alexa SDK DynamoDB persistence adapter uses this key for the user record.\n3. Keep `createTable: false` in the adapter configuration. Provision the table before testing the skill.\n4. Set the Lambda environment variable `USER_SETTINGS_TABLE` to the table name.\n5. Give the Lambda execution role permission to read and write items in this table (`dynamodb:GetItem`, `dynamodb:PutItem`, and `dynamodb:UpdateItem`) and keep CloudWatch Logs permissions.\n6. Keep the table in the same region used by the Lambda execution role.\n\nThe skill stores each Alexa user's selected registered city, its registry-defined timezone, and the pre-Fajr reminder preference. The default reminder preference is off. Enabling the preference does not create reminders automatically. Each dated reminder still requires the Alexa global permission and the user's explicit confirmation.\n\n## 4. Configure the Alexa skill
 
 1. Create or open the skill in Alexa Developer Console.
 2. Set the primary locale to Arabic (Saudi Arabia), `ar-SA`, because the supplied interaction model uses this locale. Confirm availability for the target Alexa marketplace and test devices before publication.
@@ -32,7 +32,7 @@ Do not add prayer times as environment variables. The current Gabes timetable sh
 7. Add the Alexa Skills Kit trigger to the Lambda function and allow the skill to invoke it.
 8. Replace the endpoint and policy URL placeholders in `skill-package/skill.json.template` before submitting a manifest.
 
-## 4. Test before publication
+## 5. Test before publication
 
 1. Test Launch, Imsak, Iftar, and Countdown intents in the Developer Console.
 2. Test on an APL-capable Echo Show.
