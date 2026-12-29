@@ -35,6 +35,19 @@ test('allows manual date changes through deployment environment settings', () =>
   assert.equal(settings.status, 'manually-overridden');
 });
 
+test('derives the calendar year and provenance from a cross-year manual override', () => {
+  const settings = getRamadanCalendar({
+    RAMADAN_START_DATE: '2028-02-26',
+    RAMADAN_EID_DATE: '2028-03-26',
+    RAMADAN_CALENDAR_SOURCE: 'Official announcement',
+    RAMADAN_CALENDAR_UPDATED_AT: '2027-12-01'
+  });
+  assert.equal(settings.year, 2028);
+  assert.equal(settings.status, 'manually-overridden');
+  assert.equal(settings.source, 'Official announcement');
+  assert.equal(settings.lastUpdated, '2027-12-01');
+});
+
 test('rejects invalid or reversed manual date settings', () => {
   assert.throws(() => getRamadanCalendar({ RAMADAN_START_DATE: '2027-02-30' }), /valid YYYY-MM-DD/);
   assert.throws(() => getRamadanCalendar({
