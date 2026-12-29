@@ -1,0 +1,76 @@
+name: Compare AlAdhan prayer data
+
+on:
+  workflow_dispatch:
+    inputs:
+      year:
+        description: Gregorian year for the annual AlAdhan calendar
+        required: true
+        default: "2026"
+        type: string
+      latitude:
+        description: Verified Gabes reference latitude
+        required: true
+        default: "33.88"
+        type: string
+      longitude:
+        description: Verified Gabes reference longitude
+        required: true
+        default: "10.10"
+        type: string
+      method:
+        description: AlAdhan calculation method, 18 is Tunisia
+        required: true
+        default: "18"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Import AlAdhan candidate
+        env:
+          YEAR: ${{ inputs.year }}
+          LATITUDE: ${{ inputs.latitude }}
+          LONGITUDE: ${{ inputs.longitude }}
+          METHOD: ${{ inputs.method }}
+        run: |
+          node scripts/import-aladhan-dataset.js \
+            --city Gabes \
+            --country TN \
+            --timezone Africa/Tunis \
+            --year "$YEAR" \
+            --latitude "$LATITUDE" \
+            --longitude "$LONGITUDE" \
+            --method "$METHOD" \
+            --output "data/gabes-$YEAR-aladhan-candidate.json"
+      - name: Compare against local reference
+        env:
+          YEAR: ${{ inputs.year }}
+        run: |
+          mkdir -p reports
+          node scripts/compare-prayer-datasets.js \
+            --reference "data/gabes-$YEAR-ramadan.json" \
+            --candidate "data/gabes-$YEAR-aladhan-candidate.json" \
+            --output "reports/gabes-$YEAR-aladhan-comparison.json"
+      - name: Upload comparison evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: gabes-aladhan-comparison-${{ inputs.year }}
+          path: |
+            data/gabes-${{ inputs.year }}-aladhan-candidate.json
+            reports/gabes-${{ inputs.year }}-aladhan-comparison.json
+          if-no-files-found: error
+          retention-days: 30
