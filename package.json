@@ -1,0 +1,17 @@
+{
+  "name": "alexa-ramadan-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Arabic-first Alexa Ramadan prayer and fasting assistant, starting with Gabes, Tunisia.",
+  "main": "lambda/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check lambda/index.js && node --check src/timetable.js && node --check src/countdown.js"
+  },
+  "dependencies": {
+    "ask-sdk-core": "^2.14.0"
+  }
+}
