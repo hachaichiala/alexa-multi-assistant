@@ -100,6 +100,16 @@
           ]
         },
         {
+          "name": "PreFajrReminderStatusIntent",
+          "slots": [],
+          "samples": [
+            "ما آخر تنبيه للفجر",
+            "هل سبق ضبط تنبيه الفجر",
+            "ما موعد آخر تنبيه للفجر",
+            "هل أنشأت المهارة تنبيها للفجر"
+          ]
+        },
+        {
           "name": "AMAZON.YesIntent",
           "slots": [],
           "samples": []
