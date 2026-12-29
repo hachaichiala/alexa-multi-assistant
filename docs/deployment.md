@@ -60,3 +60,10 @@ npm test
 ```
 
 Commit the generated `skill-package/interactionModels/ar-SA.json` with the registry change. CI checks the slot against the registry. A city must have approved runtime data before appearing in this slot.
+
+
+## Production release gate
+
+A successful CI build does not mean the skill is ready for publication. Review the `release-readiness` artifact from the latest build. The report must show `READY` before submitting the skill. A `BLOCKED` report identifies missing verified prayer data, unconfirmed Ramadan dates, deployment ARN, or public policy URLs.
+
+For the current 2027 target, the provisional dates and the absence of a verified Gabes 2027 timetable block production publication. Do not replace the missing timetable with the 2026 dataset or an unverified API candidate.
