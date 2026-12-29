@@ -99,6 +99,31 @@
             ]
           },
           {
+            "type": "Container",
+            "direction": "row",
+            "width": "100%",
+            "justifyContent": "spaceAround",
+            "paddingTop": 12,
+            "items": [
+              {
+                "type": "Text",
+                "text": "${payload.ramadan.imsakCountdown}",
+                "fontSize": "18dp",
+                "color": "#D9EAF7",
+                "textAlign": "center",
+                "width": "48%"
+              },
+              {
+                "type": "Text",
+                "text": "${payload.ramadan.iftarCountdown}",
+                "fontSize": "18dp",
+                "color": "#F0B429",
+                "textAlign": "center",
+                "width": "48%"
+              }
+            ]
+          },
+          {
             "type": "Text",
             "text": "${payload.ramadan.prayerTimes}",
             "fontSize": "18dp",
