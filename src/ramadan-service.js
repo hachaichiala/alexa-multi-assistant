@@ -37,6 +37,25 @@ function getDay(date = new Date()) {
   return Object.freeze({ ...day, ...getFastingTimes(day) });
 }
 
+function getUpcomingPreFajr(date = new Date()) {
+  const localDate = typeof date === 'string' ? date : getLocalDate(date);
+  const index = dataset.days.findIndex((entry) => entry.date === localDate);
+  if (index < 0) return null;
+
+  const current = dataset.days[index];
+  const currentTimes = getFastingTimes(current);
+  const now = typeof date === 'string' ? 0 : getLocalMinutes(date);
+  const [hours, minutes] = currentTimes.preFajrReminder.split(':').map(Number);
+  if (typeof date === 'string' || now < hours * 60 + minutes) {
+    return Object.freeze({ date: current.date, fajr: current.fajr, reminderTime: currentTimes.preFajrReminder });
+  }
+
+  const next = dataset.days[index + 1];
+  if (!next) return null;
+  const nextTimes = getFastingTimes(next);
+  return Object.freeze({ date: next.date, fajr: next.fajr, reminderTime: nextTimes.preFajrReminder });
+}
+
 function getEventCountdown(event, date = new Date()) {
   if (event !== 'imsak' && event !== 'iftar') {
     throw new RangeError('event must be imsak or iftar.');
