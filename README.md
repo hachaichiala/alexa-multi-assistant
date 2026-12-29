@@ -43,4 +43,8 @@ The supplied 2026 Gabes prayer calendar is the reference source. The duplicate 2
 
 ## Deployment status
 
-The repository contains the initial skill handlers and presentation assets. AWS Lambda deployment, Alexa Developer Console configuration, live reminder permission flow, and physical Echo Show testing remain outstanding.
+- GitHub Actions validates the code and builds the `alexa-ramadan-lambda` ZIP artifact.
+- The ZIP contains the Lambda handler, runtime dependencies, timetable data, and APL document.
+- Follow `docs/deployment.md` to configure AWS Lambda and Alexa Developer Console.
+- AWS deployment, skill account configuration, live reminder permission flow, and physical Echo Show testing remain outstanding.
+- The current dataset covers Gabes Ramadan 2026 only. A verified current-year timetable and city selection are required before a current production release.
