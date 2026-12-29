@@ -1,7 +1,11 @@
 'use strict';
 
 const Alexa = require('ask-sdk-core');
-const { getDay, getEventCountdown, getLocalDate } = require('../src/ramadan-service');
+const { getDay, getEventCountdown, getLocalDate, getUpcomingPreFajr } = require('../src/ramadan-service');
+const { buildPreFajrReminder } = require('../src/reminders');
+const { createReminder } = require('../src/reminders-api');
+
+const REMINDER_PERMISSION = 'alexa::alerts:reminders:skill:readwrite';
 const aplDocument = require('../skill-package/apl-documents/ramadan-home.json');
 
 function addRamadanDisplay(handlerInput, responseBuilder, day, status) {
@@ -99,6 +103,102 @@ const CountdownIntentHandler = {
       .speak('الوقت المتبقي على ' + label + ' هو ' +
         result.remaining.hours + ' ساعة و' + result.remaining.minutes + ' دقيقة.')
       .getResponse();
+  }
+};
+
+
+const PreFajrReminderIntentHandler = {
+  canHandle(handlerInput) {
+    return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
+      Alexa.getIntentName(handlerInput.requestEnvelope) === 'PreFajrReminderIntent';
+  },
+  handle(handlerInput) {
+    const pending = getUpcomingPreFajr();
+    if (!pending) {
+      return handlerInput.responseBuilder
+        .speak('لا تتوفر بيانات موعد الفجر القادم في جدول قابس.')
+        .getResponse();
+    }
+
+    const permissions = handlerInput.requestEnvelope.context.System.user.permissions;
+    if (!permissions || !permissions.consentToken) {
+      return handlerInput.responseBuilder
+        .speak('لإعداد تنبيه الفجر، امنح المهارة صلاحية التذكيرات من تطبيق أليكسا، ثم اطلب إعداد التنبيه مرة أخرى.')
+        .withAskForPermissionsConsentCard([REMINDER_PERMISSION])
+        .getResponse();
+    }
+
+    const attributes = handlerInput.attributesManager.getSessionAttributes();
+    attributes.pendingPreFajrReminder = pending;
+    handlerInput.attributesManager.setSessionAttributes(attributes);
+    return handlerInput.responseBuilder
+      .speak('موعد التنبيه قبل الفجر بعشر دقائق هو ' + pending.reminderTime +
+        ' يوم ' + pending.date + '. هل توافق على ضبط هذا التنبيه؟')
+      .reprompt('قل نعم لتأكيد التنبيه أو لا للإلغاء.')
+      .getResponse();
+  }
+};
+
+const YesIntentHandler = {
+  canHandle(handlerInput) {
+    return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
+      Alexa.getIntentName(handlerInput.requestEnvelope) === 'AMAZON.YesIntent';
+  },
+  async handle(handlerInput) {
+    const attributes = handlerInput.attributesManager.getSessionAttributes();
+    const pending = attributes.pendingPreFajrReminder;
+    if (!pending) {
+      return handlerInput.responseBuilder
+        .speak('لا يوجد تنبيه بانتظار التأكيد. قل: أعد تنبيه الفجر.')
+        .getResponse();
+    }
+
+    const system = handlerInput.requestEnvelope.context.System;
+    const permissions = system.user.permissions;
+    if (!permissions || !permissions.consentToken) {
+      return handlerInput.responseBuilder
+        .speak('لم تمنح صلاحية التذكيرات بعد. امنح الصلاحية من تطبيق أليكسا ثم أعد الطلب.')
+        .withAskForPermissionsConsentCard([REMINDER_PERMISSION])
+        .getResponse();
+    }
+
+    try {
+      const reminder = buildPreFajrReminder({
+        date: pending.date,
+        fajr: pending.fajr,
+        requestTime: new Date().toISOString()
+      });
+      await createReminder({
+        apiEndpoint: system.apiEndpoint,
+        apiAccessToken: system.apiAccessToken,
+        reminder,
+        globalPermissionGranted: true,
+        userConfirmed: true
+      });
+      delete attributes.pendingPreFajrReminder;
+      handlerInput.attributesManager.setSessionAttributes(attributes);
+      return handlerInput.responseBuilder
+        .speak('تم إعداد تنبيه الفجر ليوم ' + pending.date + ' عند الساعة ' + pending.reminderTime + '.')
+        .getResponse();
+    } catch (error) {
+      console.error('Unable to create pre-Fajr reminder:', error);
+      return handlerInput.responseBuilder
+        .speak('تعذر إعداد التنبيه من خدمة أليكسا. تحقق من الصلاحيات وحاول مرة أخرى.')
+        .getResponse();
+    }
+  }
+};
+
+const NoIntentHandler = {
+  canHandle(handlerInput) {
+    return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
+      Alexa.getIntentName(handlerInput.requestEnvelope) === 'AMAZON.NoIntent';
+  },
+  handle(handlerInput) {
+    const attributes = handlerInput.attributesManager.getSessionAttributes();
+    delete attributes.pendingPreFajrReminder;
+    handlerInput.attributesManager.setSessionAttributes(attributes);
+    return handlerInput.responseBuilder.speak('حسناً، لم أضبط أي تنبيه.').getResponse();
   }
 };
 
