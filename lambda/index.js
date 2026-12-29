@@ -1,16 +1,80 @@
 'use strict';
 
 const Alexa = require('ask-sdk-core');
+const { getDay, getEventCountdown, getLocalDate } = require('../src/ramadan-service');
+
+function speakSchedule(handlerInput, event) {
+  const day = getDay();
+  if (!day) {
+    return handlerInput.responseBuilder
+      .speak('لا يتوفر لدي جدول مواقيت رمضان لهذا التاريخ في قابس. يرجى تحديث جدول المواقيت.')
+      .getResponse();
+  }
+  if (event === 'imsak') {
+    return handlerInput.responseBuilder
+      .speak('وقت الإمساك اليوم في قابس هو الساعة ' + day.imsak + '، وهو وقت الفجر.')
+      .getResponse();
+  }
+  return handlerInput.responseBuilder
+    .speak('موعد الإفطار اليوم في قابس هو الساعة ' + day.iftar + '، عند أذان المغرب.')
+    .getResponse();
+}
 
 const LaunchRequestHandler = {
   canHandle(handlerInput) {
     return Alexa.getRequestType(handlerInput.requestEnvelope) === 'LaunchRequest';
   },
   handle(handlerInput) {
-    const speech = 'مرحباً بك في مساعد رمضان. يمكنك سؤالي عن وقت الإمساك أو الإفطار.';
+    const day = getDay();
+    const speech = day
+      ? 'مرحباً بك في مساعد رمضان في قابس. الإمساك اليوم الساعة ' + day.imsak +
+        '، والإفطار الساعة ' + day.iftar + '. يمكنك السؤال عن الوقت المتبقي للإفطار.'
+      : 'مرحباً بك في مساعد رمضان. لا يتوفر جدول اليوم ضمن البيانات الحالية.';
     return handlerInput.responseBuilder
       .speak(speech)
       .reprompt('قل: متى الإفطار؟ أو متى الإمساك؟')
+      .getResponse();
+  }
+};
+
+const ImsakIntentHandler = {
+  canHandle(handlerInput) {
+    return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
+      Alexa.getIntentName(handlerInput.requestEnvelope) === 'ImsakIntent';
+  },
+  handle(handlerInput) {
+    return speakSchedule(handlerInput, 'imsak');
+  }
+};
+
+const IftarIntentHandler = {
+  canHandle(handlerInput) {
+    return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
+      Alexa.getIntentName(handlerInput.requestEnvelope) === 'IftarIntent';
+  },
+  handle(handlerInput) {
+    return speakSchedule(handlerInput, 'iftar');
+  }
+};
+
+const CountdownIntentHandler = {
+  canHandle(handlerInput) {
+    return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
+      Alexa.getIntentName(handlerInput.requestEnvelope) === 'CountdownIntent';
+  },
+  handle(handlerInput) {
+    const eventSlot = Alexa.getSlotValue(handlerInput.requestEnvelope, 'Event');
+    const event = eventSlot === 'الإمساك' || eventSlot === 'imsak' ? 'imsak' : 'iftar';
+    const result = getEventCountdown(event);
+    if (!result) {
+      return handlerInput.responseBuilder
+        .speak('لا يتوفر جدول مواقيت لهذا اليوم في قابس.')
+        .getResponse();
+    }
+    const label = event === 'imsak' ? 'الإمساك' : 'الإفطار';
+    return handlerInput.responseBuilder
+      .speak('الوقت المتبقي على ' + label + ' هو ' +
+        result.remaining.hours + ' ساعة و' + result.remaining.minutes + ' دقيقة.')
       .getResponse();
   }
 };
@@ -22,7 +86,7 @@ const HelpIntentHandler = {
   },
   handle(handlerInput) {
     return handlerInput.responseBuilder
-      .speak('اسألني عن وقت الإمساك أو موعد الإفطار في قابس.')
+      .speak('اسألني عن وقت الإمساك أو موعد الإفطار أو الوقت المتبقي لهما في قابس.')
       .reprompt('كيف أساعدك؟')
       .getResponse();
   }
@@ -47,7 +111,7 @@ const FallbackIntentHandler = {
   },
   handle(handlerInput) {
     return handlerInput.responseBuilder
-      .speak('لم أفهم طلبك. اسألني عن الإمساك أو الإفطار.')
+      .speak('لم أفهم طلبك. اسألني عن الإمساك أو الإفطار أو الوقت المتبقي.')
       .reprompt('متى الإمساك أو الإفطار؟')
       .getResponse();
   }
@@ -69,6 +133,9 @@ const ErrorHandler = {
 exports.handler = Alexa.SkillBuilders.custom()
   .addRequestHandlers(
     LaunchRequestHandler,
+    ImsakIntentHandler,
+    IftarIntentHandler,
+    CountdownIntentHandler,
     HelpIntentHandler,
     CancelAndStopIntentHandler,
     FallbackIntentHandler
