@@ -4,10 +4,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { fetchAlAdhanRamadanDataset, normalizeTime, normalizeGregorianDate } =
   require('../src/prayer-time-providers/aladhan');
+const { validateDatasetData } = require('../src/dataset-validator');
 
-function apiDay(date, hijriDay, offset = 0) {
+function apiDay(date, hijriDay) {
   const time = (hour, minute) => String(hour).padStart(2, '0') + ':' +
-    String(minute + offset).padStart(2, '0') + ' (CET)';
+    String(minute).padStart(2, '0') + ' (CET)';
   return {
     date: {
       gregorian: { date },
@@ -27,17 +28,17 @@ test('normalizes AlAdhan time strings and Gregorian dates', () => {
 });
 
 test('fetches, filters, normalizes and labels Ramadan data as unverified', async () => {
-  const data = [
-    apiDay('08-02-2027', 1),
-    apiDay('09-02-2027', 2),
-    ...Array.from({ length: 27 }, (_, index) => apiDay(
-      String(index + 10).padStart(2, '0') + '-02-2027', index + 3
-    )),
-    {
-      date: { gregorian: { date: '01-01-2027' }, hijri: { day: '23', month: { number: 8 } } },
-      timings: {}
-    }
-  ];
+  const startDate = new Date('2027-02-08T00:00:00.000Z');
+  const data = Array.from({ length: 29 }, (_, index) => {
+    const date = new Date(startDate.getTime() + index * 86400000);
+    const dd = String(date.getUTCDate()).padStart(2, '0');
+    const mm = String(date.getUTCMonth() + 1).padStart(2, '0');
+    return apiDay(dd + '-' + mm + '-2027', index + 1);
+  });
+  data.push({
+    date: { gregorian: { date: '01-01-2027' }, hijri: { day: '23', month: { number: 8 } } },
+    timings: {}
+  });
   let requestedUrl;
   const result = await fetchAlAdhanRamadanDataset({
     city: 'Gabes', country: 'TN', timezone: 'Africa/Tunis',
@@ -56,6 +57,7 @@ test('fetches, filters, normalizes and labels Ramadan data as unverified', async
   assert.equal(result.days[0].fajr, '05:00');
   assert.equal(result.verification, 'calculated-unverified');
   assert.equal(result.provider.calculation_method, 18);
+  assert.equal(validateDatasetData(result).dayCount, 29);
 });
 
 test('rejects malformed API responses and non-success HTTP statuses', async () => {
