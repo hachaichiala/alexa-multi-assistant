@@ -221,3 +221,10 @@ npm run release:readiness
 The report distinguishes a successful code build from permission to publish. It checks for a verified-local timetable for the configured city and Ramadan year, confirmed Ramadan and Eid dates, a deployed Lambda ARN, public HTTPS privacy and terms URLs, the Reminders permission, the APL interface, and the Arabic publishing locale.
 
 Use `npm run release:strict` to return a failing exit code while any publication blocker remains. The normal CI workflow records the report as an artifact but does not fail a build merely because external deployment details or verified future-year data are not yet available.
+
+
+## Prepare an API candidate for a new city or year
+
+The manual GitHub Actions workflow `Prepare AlAdhan city candidate` runs the existing importer for any configured city and year. It requires the city name, country code, IANA timezone, year, and explicit latitude and longitude. The calculation method is configurable and defaults to method 18.
+
+The workflow runs the onboarding validator and uploads the candidate JSON plus its onboarding report as a 30-day artifact. It does not commit files, update `data/registry.json`, or activate runtime data. Coordinates and calculation method must be checked before interpreting the returned times. A successful onboarding report means structural readiness for human review only.
