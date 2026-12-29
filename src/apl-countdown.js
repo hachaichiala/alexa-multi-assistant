@@ -1,7 +1,7 @@
 'use strict';
 
 function localDateTimeToEpoch(date, time, timeZone) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !/^\\d{2}:\\d{2}$/.test(time)) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) {
     throw new RangeError('date and time must use YYYY-MM-DD and HH:mm formats.');
   }
   if (typeof timeZone !== 'string' || !timeZone) {
