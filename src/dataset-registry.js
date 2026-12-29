@@ -75,21 +75,29 @@ function getAvailableCities() {
   const cities = new Map();
   for (const entry of registry.datasets) {
     const key = entry.city.trim().toLowerCase();
-    if (!cities.has(key)) {
-      cities.set(key, Object.freeze({
-        city: entry.city,
-        country: entry.country,
-        timezone: entry.timezone,
-        years: Object.freeze([])
-      }));
-    }
     const current = cities.get(key);
-    if (!current.years.includes(entry.year)) {
-      cities.set(key, Object.freeze({
-        ...current,
-        years: Object.freeze([...current.years, entry.year].sort((a, b) => a - b))
-      }));
+    if (current && (current.country !== entry.country || current.timezone !== entry.timezone ||
+        (current.arabicName && entry.arabicName && current.arabicName !== entry.arabicName))) {
+      throw new TypeError('A city has conflicting registry metadata across years.');
     }
+    const aliases = [...new Set([
+      ...(current ? current.aliases : []),
+      ...(Array.isArray(entry.aliases) ? entry.aliases : [])
+    ])];
+    const years = [...new Set([
+      ...(current ? current.years : []),
+      entry.year
+    ])].sort((a, b) => a - b);
+    cities.set(key, Object.freeze({
+      city: current ? current.city : entry.city,
+      country: entry.country,
+      timezone: entry.timezone,
+      ...(entry.arabicName || (current && current.arabicName)
+        ? { arabicName: entry.arabicName || current.arabicName }
+        : {}),
+      aliases: Object.freeze(aliases),
+      years: Object.freeze(years)
+    }));
   }
   return Object.freeze([...cities.values()]);
 }
