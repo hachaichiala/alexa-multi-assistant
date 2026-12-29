@@ -1,6 +1,13 @@
 'use strict';
 
-const dataset = require('../data/gabes-2026-ramadan.json');
+const { getDataset } = require('./dataset-registry');
+const dataset = getDataset({
+  city: process.env.RAMADAN_CITY || 'Gabes',
+  year: process.env.RAMADAN_TIMETABLE_YEAR || 2026
+});
+if (!dataset) {
+  throw new Error('No verified prayer timetable is registered for the selected city and year.');
+}
 const { getFastingTimes } = require('./timetable');
 const { formatCountdown } = require('./countdown');
 const { getRamadanCalendar } = require('./ramadan-calendar');
