@@ -19,6 +19,17 @@ function buildSupportedCityValues(entries) {
     if (!entry || typeof entry.city !== 'string' || !entry.city.trim()) {
       throw new TypeError('Every city registry entry must contain a city name.');
     }
+    if (Object.hasOwn(entry, 'arabicName') &&
+        (typeof entry.arabicName !== 'string' || !entry.arabicName.trim())) {
+      throw new TypeError('Arabic city display names must be non-empty strings.');
+    }
+    if (Object.hasOwn(entry, 'aliases') &&
+        (!Array.isArray(entry.aliases) || entry.aliases.some((alias) =>
+          typeof alias !== 'string' || !alias.trim()
+        ))) {
+      throw new TypeError('City aliases must be an array of non-empty strings.');
+    }
+
     const city = entry.city.trim();
     const key = city.toLocaleLowerCase();
     const value = typeof entry.arabicName === 'string' && entry.arabicName.trim()
