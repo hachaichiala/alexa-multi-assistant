@@ -22,3 +22,22 @@ test('rejects malformed dates and times', () => {
 test('rejects unknown time zones', () => {
   assert.throws(() => localDateTimeToEpoch('2027-02-08', '05:10', 'Mars/Phobos'));
 });
+
+test('resolves seasonal daylight-saving offsets for New York', () => {
+  const winter = localDateTimeToEpoch('2027-01-15', '05:10', 'America/New_York');
+  const summer = localDateTimeToEpoch('2027-07-15', '05:10', 'America/New_York');
+  assert.equal(new Date(winter).toISOString(), '2027-01-15T10:10:00.000Z');
+  assert.equal(new Date(summer).toISOString(), '2027-07-15T09:10:00.000Z');
+});
+
+test('resolves a southern-hemisphere daylight-saving timezone', () => {
+  const epoch = localDateTimeToEpoch('2027-02-08', '05:10', 'Australia/Sydney');
+  assert.equal(new Date(epoch).toISOString(), '2027-02-07T18:10:00.000Z');
+});
+
+test('rejects a local time inside a daylight-saving spring-forward gap', () => {
+  assert.throws(() =>
+    localDateTimeToEpoch('2027-03-14', '02:30', 'America/New_York'),
+    /Unable to resolve local time/
+  );
+});
