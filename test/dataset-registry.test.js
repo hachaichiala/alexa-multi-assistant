@@ -27,6 +27,8 @@ test('returns unique selectable cities with their registered years', () => {
     city: 'Gabes',
     country: 'TN',
     timezone: 'Africa/Tunis',
+    arabicName: 'قابس',
+    aliases: ['مدينة قابس'],
     years: [2026]
   }]);
 });
