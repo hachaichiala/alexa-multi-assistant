@@ -1,0 +1,52 @@
+'use strict';
+
+const DATE_PATTERN = /^\\d{4}-\\d{2}-\\d{2}$/;
+
+function isValidDate(value) {
+  if (typeof value !== 'string' || !DATE_PATTERN.test(value)) return false;
+  const parsed = new Date(value + 'T00:00:00.000Z');
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function daysBetween(startDate, date) {
+  return Math.round((Date.parse(date + 'T00:00:00.000Z') -
+    Date.parse(startDate + 'T00:00:00.000Z')) / 86400000);
+}
+
+function addDays(date, count) {
+  const parsed = new Date(date + 'T00:00:00.000Z');
+  parsed.setUTCDate(parsed.getUTCDate() + count);
+  return parsed.toISOString().slice(0, 10);
+}
+
+function mapRamadanDay(dataset, date, startDate) {
+  if (!dataset || !Array.isArray(dataset.days) || !isValidDate(date) || !isValidDate(startDate)) {
+    return null;
+  }
+  const index = daysBetween(startDate, date);
+  if (index < 0 || index >= dataset.days.length) return null;
+  const sourceDay = dataset.days[index];
+  if (!sourceDay) return null;
+  return Object.freeze({ ...sourceDay, date });
+}
+
+function validateRamadanStartDate(startDate, city, getDatasetForDate) {
+  if (!isValidDate(startDate)) {
+    throw new TypeError('Ramadan start date must be a valid YYYY-MM-DD date.');
+  }
+  if (typeof getDatasetForDate !== 'function') {
+    throw new TypeError('A timetable lookup function is required.');
+  }
+  const dataset = getDatasetForDate(startDate, city);
+  if (!dataset || !Array.isArray(dataset.days) || dataset.days.length < 29) {
+    throw new RangeError('No suitable registered Ramadan timetable exists for the selected date and city.');
+  }
+  return Object.freeze({
+    startDate,
+    city: dataset.city,
+    year: dataset.year,
+    availableDays: dataset.days.length
+  });
+}
+
+module.exports = { isValidDate, daysBetween, addDays, mapRamadanDay, validateRamadanStartDate };
