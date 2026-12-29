@@ -1,0 +1,49 @@
+# Deployment guide
+
+This repository builds an AWS Lambda ZIP artifact. The CI workflow does not deploy to an AWS account.
+
+## 1. Download the package
+
+1. Open the latest successful `Node.js CI` run in GitHub Actions.
+2. Download the `alexa-ramadan-lambda` artifact.
+3. Extract the ZIP only if you need to inspect it. Upload the ZIP itself to Lambda.
+
+The ZIP root must contain `lambda/index.js`, `src/`, `data/`, `skill-package/apl-documents/`, `node_modules/`, and `package.json`.
+
+## 2. Create the Lambda function
+
+1. In AWS Lambda, create a function using the Node.js 22.x runtime.
+2. Select the architecture supported by your account and keep the default execution role with CloudWatch Logs permissions.
+3. Set the handler to `lambda/index.handler`.
+4. Upload `alexa-ramadan-lambda.zip`.
+5. Set memory to 256 MB and timeout to 10 seconds as initial settings.
+6. Save the function and copy its full Lambda ARN.
+
+Do not add prayer times as environment variables. The current Gabes timetable ships in the ZIP.
+
+## 3. Configure the Alexa skill
+
+1. Create or open the skill in Alexa Developer Console.
+2. Set the primary locale to Arabic (Saudi Arabia), `ar-SA`, because the supplied interaction model uses this locale. Confirm availability for the target Alexa marketplace and test devices before publication.
+3. Import `skill-package/interactionModels/ar-SA.json` as the interaction model.
+4. Enable the Alexa Presentation Language interface.
+5. Enable the Reminders read/write permission.
+6. Set the custom endpoint to the Lambda ARN copied above.
+7. Add the Alexa Skills Kit trigger to the Lambda function and allow the skill to invoke it.
+8. Replace the endpoint and policy URL placeholders in `skill-package/skill.json.template` before submitting a manifest.
+
+## 4. Test before publication
+
+1. Test Launch, Imsak, Iftar, and Countdown intents in the Developer Console.
+2. Test on an APL-capable Echo Show.
+3. Grant reminder permission in the Alexa app.
+4. Request a pre-Fajr reminder, confirm the exact date and time, and verify the reminder appears in Alexa.
+5. Verify the skill gives a clear unavailable-data response outside the dates covered by the current timetable.
+
+## Important release limits
+
+- The included prayer data covers Gabes Ramadan 2026 only. Do not publish the skill as a current timetable service until a verified current-year dataset and city selection are implemented.
+- The calendar source has a one-minute discrepancy for 1 March 2026. The March-page values are selected and the discrepancy is documented in the data file.
+- The interaction model uses `ar-SA`. Do not claim a Tunisia-specific Alexa locale unless Amazon lists and supports one for the target marketplace.
+- Replace the privacy policy and terms URLs with real public pages controlled by the publisher. Do not submit the placeholders.
+- A successful GitHub build is not an AWS deployment and does not verify behavior on a physical Echo device.
