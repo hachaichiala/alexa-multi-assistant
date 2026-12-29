@@ -69,6 +69,19 @@ The supplied 2026 Gabes prayer calendar is the reference source. The duplicate 2
 - The Alexa runtime remains independent of live API availability and uses registered local datasets only.
 - See `docs/prayer-data-sources.md` for the import command, trust rules, and review requirements.
 
+## Comparing a candidate timetable with a reference
+
+After importing an AlAdhan candidate, compare it with the locally transcribed reference:
+
+```sh
+node scripts/compare-prayer-datasets.js \
+  --reference data/gabes-2026-ramadan.json \
+  --candidate data/gabes-2026-aladhan-candidate.json \
+  --output reports/gabes-2026-aladhan-comparison.json
+```
+
+The report compares dates by Gregorian date and reports signed differences as candidate minus reference, in minutes. It summarizes each prayer separately, identifies dates present in only one dataset, and excludes documented reference-conflict dates from aggregate statistics while retaining their individual rows. It never applies offsets or changes the active registry. Create the `reports/` directory before using `--output`, and choose a new output filename.
+
 ## Deployment status
 
 - GitHub Actions validates the code and builds the `alexa-ramadan-lambda` ZIP artifact.
