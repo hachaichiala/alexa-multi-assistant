@@ -136,3 +136,17 @@ During the guided deployment, select the AWS region for the Alexa skill endpoint
 The template grants the Lambda function only `dynamodb:GetItem`, `dynamodb:PutItem`, and `dynamodb:UpdateItem` on the created table. The Alexa invocation permission is scoped to the supplied skill ID. Review the stack changes before approval.
 
 The SAM template provisions infrastructure only. It does not publish the Alexa skill, provide the privacy policy or terms pages, verify the 2027 prayer timetable, or confirm Ramadan and Eid dates. The release-readiness report must still show `READY` before publication.
+
+
+## Publish the privacy policy and terms pages
+
+The repository includes draft privacy and terms pages plus a manual GitHub Pages workflow. Before publishing:
+
+1. Replace `[Publisher legal name]` and `[Publisher contact email]` in `docs/privacy-policy.md` and `docs/terms-of-use.md`.
+2. In GitHub repository Settings, open Pages and set the build source to GitHub Actions.
+3. Run the `Publish legal pages` workflow from the Actions tab.
+4. Copy the deployed page URL from the completed workflow.
+5. Set the privacy policy and terms URLs in `skill-package/skill.json.template` to the two deployed HTTPS pages.
+6. Run `npm run release:readiness` and review the report.
+
+The publishing workflow refuses to deploy while publisher placeholders remain. The draft pages are not public URLs until the workflow completes successfully. The publisher must review the wording and provide valid contact details before publication.
