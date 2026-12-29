@@ -15,20 +15,22 @@ An Arabic-first Alexa skill for Ramadan prayer and fasting times, starting in Ga
 
 - Stores Monday 8 February 2027 as the provisional first day of Ramadan and Tuesday 9 March 2027 as the provisional Eid al-Fitr date, pending the official announcement.
 - Keeps announcement dates separate from daily prayer times. The 2027 prayer timetable is not yet verified or included.
-- Supports manual correction through `RAMADAN_START_DATE` and `RAMADAN_EID_DATE` environment variables in `YYYY-MM-DD` format, or by editing `data/ramadan-calendar-settings.json` and redeploying.
-- Exposes the configured dates and calculated weekdays through `getRamadanCalendar()`.
-- The provisional dates are 29 days apart, corresponding to a 29-day Ramadan. Both dates remain subject to the official announcement.
+- Lets each Alexa user confirm or change the first day of Ramadan by voice after the local announcement.
+- Stores the confirmed start date, confirmation time, and source in that user's DynamoDB settings. No code change or Lambda redeployment is required.
+- Applies the confirmed date to the timetable by Ramadan-day order, including Imsak, Iftar, countdowns, and pre-Fajr reminders.
+- Provides a voice intent to review the saved start date. The user's confirmation records their selection and does not claim official verification.
+- Keeps the provisional Eid date separate. Confirming the first day does not automatically confirm Eid.
 
 ## City and year timetable registry
 
 - `data/registry.json` lists available city/year datasets with country, IANA time zone, source, status, and data-file reference.
 - `src/dataset-registry.js` loads only registered datasets and validates every timetable day before use.
-- The initial registry contains Gabes 2026 only. Selecting a city/year without a registered timetable returns no dataset and the Lambda service fails clearly rather than borrowing another year's prayer times.
+- The registry contains Gabes 2026 and a temporary mapped Gabes 2027 dataset. The 2027 data is interim only and is not a verified local 2027 timetable. Selecting a city/year without a registered timetable returns no dataset and the Lambda service fails clearly rather than borrowing another year's prayer times.
 - Set `RAMADAN_CITY` to select a registered city. The service resolves the timetable by the requested date's local year. `RAMADAN_TIMETABLE_YEAR`, when set, acts as a strict year restriction and never permits another year's data to appear for the current date.
 
 ## Current implementation
 
-- Reads the supplied Gabes 2026 Ramadan timetable, including Fajr, sunrise, Dhuhr, Asr, Maghrib, and Isha.
+- Reads the supplied Gabes 2026 Ramadan timetable and a temporary 2027 Ramadan-day mapping, including Fajr, sunrise, Dhuhr, Asr, Maghrib, and Isha.
 - Answers an Arabic intent for all six daily prayer times during the dates covered by the timetable.
 - Answers an Arabic availability intent with the registered cities and years only.
 - Resolves prayer data against the requested date's year. If no matching city/year dataset exists, schedule, countdown, and reminder requests return no timetable instead of using stale data.
@@ -41,7 +43,7 @@ An Arabic-first Alexa skill for Ramadan prayer and fasting times, starting in Ga
 - Provides a regional Alexa Reminders API client in `src/reminders-api.js`, guarded by global permission and per-reminder customer confirmation.
 - Adds Arabic voice intents to request a pre-Fajr reminder, state its exact date and time, and schedule only after the customer says yes.
 - Includes `skill-package/skill.json.template` with the APL interface and reminder permission configured as a deployment template.
-- Includes unit tests for timetable behavior, countdowns, Arabic interaction model, APL bindings, and reminder payload timing.
+- Includes unit tests for timetable behavior, user-confirmed Ramadan date mapping, countdowns, Arabic interaction model, APL bindings, and reminder payload timing.
 
 ## Persistent user settings
 
@@ -97,7 +99,7 @@ The report compares dates by Gregorian date and reports signed differences as ca
 - The ZIP contains the Lambda handler, runtime dependencies, timetable data, and APL document. User preferences are stored in DynamoDB and are not held in the ZIP.
 - Follow `docs/deployment.md` to configure AWS Lambda and Alexa Developer Console.
 - AWS deployment, skill account configuration, live reminder permission flow, and physical Echo Show testing remain outstanding.
-- The current dataset covers Gabes Ramadan 2026 only. A verified current-year timetable and city selection are required before a current production release.
+- The current registry contains Gabes 2026 and temporary mapped Gabes 2027 data. A verified local 2027 timetable is still required before a production release.
 
 ### Available city and year selection
 
