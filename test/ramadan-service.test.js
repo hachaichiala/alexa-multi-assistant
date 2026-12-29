@@ -55,16 +55,22 @@ test("selects tomorrow after today's pre-Fajr reminder has passed", () => {
   assert.equal(result.reminderTime, '05:28');
 });
 
-test('does not reuse the 2026 timetable for dates in 2027', () => {
-  assert.equal(getDay('2027-02-08'), null);
-  assert.equal(getEventCountdown('iftar', '2027-02-08'), null);
-  assert.equal(getUpcomingPreFajr('2027-02-07'), null);
+test('serves the approved 2026 reference as the 2027 Ramadan timetable', () => {
+  const day = getDay('2027-02-08');
+  assert.equal(day.fajr, '05:39');
+  assert.equal(day.imsak, '05:39');
+  assert.equal(day.preFajrReminder, '05:29');
+  assert.equal(day.iftar, '18:07');
+  assert.equal(getDay('2027-03-08').fajr, '05:04');
+  assert.equal(getDay('2027-03-09'), null);
+  assert.equal(getEventCountdown('iftar', '2027-02-08').time, '18:07');
+  assert.equal(getUpcomingPreFajr('2027-02-07').reminderTime, '05:29');
 });
 
 test('exposes only city and years backed by registered timetable data', () => {
   assert.deepEqual(getTimetableAvailability(), {
     city: 'Gabes',
-    years: [2026],
+    years: [2026, 2027],
     timeZone: 'Africa/Tunis'
   });
 });
@@ -76,7 +82,7 @@ test('resolves the selected city timezone from its registered dataset', () => {
 
 test('does not return timetable data for an unregistered city or year', () => {
   assert.equal(getDatasetForDate('2026-02-17', 'Sousse'), null);
-  assert.equal(getDatasetForDate('2027-02-08', 'Gabes'), null);
+  assert.equal(getDatasetForDate('2027-02-08', 'Gabes').year, 2027);
   assert.equal(getDay('2026-02-17', 'Sousse'), null);
 });
 
