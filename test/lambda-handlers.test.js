@@ -169,3 +169,10 @@ test('routes all fasting calculations through the user-confirmed Ramadan start d
   const dateIntent = model.interactionModel.languageModel.intents.find((intent) => intent.name === 'SetRamadanStartDateIntent');
   assert.equal(dateIntent.slots[0].type, 'AMAZON.DATE');
 });
+
+
+test('asks for a date when the Ramadan confirmation intent has no date slot', () => {
+  assert.match(source, /if \(!startDate\)/);
+  assert.match(source, /ما تاريخ أول يوم من رمضان حسب الإعلان المحلي/);
+  assert.match(source, /اذكر تاريخ أول يوم من رمضان كاملاً/);
+});
