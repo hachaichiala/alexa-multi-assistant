@@ -43,8 +43,17 @@ An Arabic-first Alexa skill for Ramadan prayer and fasting times, starting in Ga
 - Includes `skill-package/skill.json.template` with the APL interface and reminder permission configured as a deployment template.
 - Includes unit tests for timetable behavior, countdowns, Arabic interaction model, APL bindings, and reminder payload timing.
 
-## Persistent user settings\n\n- Stores per-user settings through the Alexa DynamoDB persistence adapter.\n- Derives the saved city timezone and Arabic display label from the verified city registry. Users cannot save an unregistered city or override its timezone.
-- Passes the saved city into every prayer-time and countdown lookup. Reminder requests store the selected city and time zone in the pending confirmation state.\n- Stores the preference for the ten-minute pre-Fajr reminder. The default is off.\n- Supports Arabic voice commands to enable or disable the reminder preference. A successful reminder creation also records the preference as enabled.\n- The preference does not bypass Alexa permission or per-reminder confirmation. Alexa still asks the user to approve each dated reminder before creating it.\n- Configure `USER_SETTINGS_TABLE` and provision the DynamoDB table before deployment. See `docs/deployment.md`.\n\n## Reminder permission requirements
+## Persistent user settings
+
+- Stores per-user settings through the Alexa DynamoDB persistence adapter.
+- Derives the saved city timezone and Arabic display label from the verified city registry. Users cannot save an unregistered city or override its timezone.
+- Passes the saved city into every prayer-time and countdown lookup. Reminder requests store the selected city and time zone in the pending confirmation state.
+- Stores the preference for the ten-minute pre-Fajr reminder. The default is off.
+- Supports Arabic voice commands to enable or disable the reminder preference. A successful reminder creation also records the preference as enabled.
+- The preference does not bypass Alexa permission or per-reminder confirmation. Alexa still asks the user to approve each dated reminder before creating it.
+- Configure `USER_SETTINGS_TABLE` and provision the DynamoDB table before deployment. See `docs/deployment.md`.
+
+## Reminder permission requirements
 
 Alexa requires the skill to request the global Reminders read/write permission and obtain explicit customer consent for each reminder. The reminder payload builder, permission-gated API client, and in-session yes/no confirmation flow are implemented. The global reminder permission still needs enabling in the Alexa Developer Console. The Fajr timetable changes daily, so a fixed-time daily recurring reminder would not match the published timetable. The skill must schedule the specific day's reminder only after the customer approves its exact time.
 
