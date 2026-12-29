@@ -19,7 +19,7 @@ The ZIP root must contain `lambda/index.js`, `src/`, `data/`, `skill-package/apl
 5. Set memory to 256 MB and timeout to 10 seconds as initial settings.
 6. Save the function and copy its full Lambda ARN.
 
-Do not add prayer times as environment variables. The current Gabes timetable ships in the ZIP.
+Do not add prayer times as environment variables. The current Gabes timetable ships in the ZIP. The provisional 2027 announcement dates are in `data/ramadan-calendar-settings.json`. To apply the official announcement, set `RAMADAN_START_DATE` and `RAMADAN_EID_DATE` in Lambda environment variables using `YYYY-MM-DD`, or update the JSON file and rebuild/redeploy. The runtime validates both dates and exposes their weekdays. Changing these dates does not create a verified 2027 prayer timetable.
 
 ## 3. Configure the Alexa skill
 
@@ -42,7 +42,7 @@ Do not add prayer times as environment variables. The current Gabes timetable sh
 
 ## Important release limits
 
-- The included prayer data covers Gabes Ramadan 2026 only. Do not publish the skill as a current timetable service until a verified current-year dataset and city selection are implemented.
+- The included prayer data covers Gabes Ramadan 2026 only. The 2027 first-day and Eid dates are provisional metadata, not prayer-time data. Do not publish the skill as a current timetable service until a verified current-year dataset and city selection are implemented.
 - The calendar source has a one-minute discrepancy for 1 March 2026. The March-page values are selected and the discrepancy is documented in the data file.
 - The interaction model uses `ar-SA`. Do not claim a Tunisia-specific Alexa locale unless Amazon lists and supports one for the target marketplace.
 - Replace the privacy policy and terms URLs with real public pages controlled by the publisher. Do not submit the placeholders.
