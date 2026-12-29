@@ -7,6 +7,7 @@ const { findCityRecord, normalizeUserSettings, updateUserSettings } = require('.
 const { getDay, getEventCountdown, getLocalDate, getUpcomingPreFajr, getTimetableAvailability, getTimeZone } = require('../src/ramadan-service');
 const { buildPreFajrReminder } = require('../src/reminders');
 const { createReminder } = require('../src/reminders-api');
+const { localDateTimeToEpoch } = require('../src/apl-countdown');
 
 const REMINDER_PERMISSION = 'alexa::alerts:reminders:skill:readwrite';
 const aplDocument = require('../skill-package/apl-documents/ramadan-home.json');
@@ -51,30 +52,6 @@ function countdownTargetEpoch(event, now, city) {
   return now.getTime() + remainingMinutes * 60000 - now.getSeconds() * 1000 - now.getMilliseconds();
 }
 
-function localDateTimeToEpoch(date, time, city) {
-  const [year, month, day] = date.split('-').map(Number);
-  const [hour, minute] = time.split(':').map(Number);
-  const targetUtc = Date.UTC(year, month - 1, day, hour, minute, 0);
-  const timeZone = getTimeZone(city);
-  let epoch = targetUtc;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
-      timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
-    }).formatToParts(new Date(epoch))
-      .filter((part) => part.type !== 'literal')
-      .map((part) => [part.type, part.value]));
-    const representedUtc = Date.UTC(
-      Number(parts.year), Number(parts.month) - 1, Number(parts.day),
-      Number(parts.hour), Number(parts.minute), Number(parts.second)
-    );
-    const correction = targetUtc - representedUtc;
-    epoch += correction;
-    if (correction === 0) break;
-  }
-  return epoch;
-}
-
 function nextCountdownTargetEpoch(event, now, city) {
   const current = getEventCountdown(event, now, city);
   if (!current) return null;
@@ -83,7 +60,7 @@ function nextCountdownTargetEpoch(event, now, city) {
   const date = nextDate.toISOString().slice(0, 10);
   const nextDay = getDay(date, city);
   if (!nextDay || !nextDay[event]) return null;
-  return localDateTimeToEpoch(date, nextDay[event], city);
+  return localDateTimeToEpoch(date, nextDay[event], getTimeZone(city));
 }
 
 function addRamadanDisplay(handlerInput, responseBuilder, day, status, city = 'Gabes') {
