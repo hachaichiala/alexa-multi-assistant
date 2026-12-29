@@ -98,9 +98,9 @@ test('previews without changes and applies the dataset and registry together', (
   const registryPath = path.join(dataDirectory, 'registry.json');
   const datasetPath = path.join(dataDirectory, 'gabes-2027-ramadan.json');
   const inputPath = path.join(root, 'incoming.json');
-  fs.writeFileSync(registryPath, JSON.stringify(sourceRegistry, null, 2) + '\\n');
-  fs.writeFileSync(datasetPath, JSON.stringify(sourceDataset, null, 2) + '\\n');
-  fs.writeFileSync(inputPath, JSON.stringify(cleanDataset(), null, 2) + '\\n');
+  fs.writeFileSync(registryPath, JSON.stringify(sourceRegistry, null, 2) + '\n');
+  fs.writeFileSync(datasetPath, JSON.stringify(sourceDataset, null, 2) + '\n');
+  fs.writeFileSync(inputPath, JSON.stringify(cleanDataset(), null, 2) + '\n');
   const oldDataset = fs.readFileSync(datasetPath, 'utf8');
   const oldRegistry = fs.readFileSync(registryPath, 'utf8');
   const args = [
