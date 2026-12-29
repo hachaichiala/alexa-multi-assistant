@@ -1,0 +1,14 @@
+{
+  "city": "Gabes",
+  "country": "TN",
+  "timezone": "Africa/Tunis",
+  "year": 2026,
+  "source": "User-provided 2026 prayer calendar PDF",
+  "verification": "pending-transcription",
+  "fasting_rule": {
+    "imsak_equals_fajr": true,
+    "pre_fajr_reminder_minutes": 10,
+    "iftar_equals": "maghrib"
+  },
+  "days": []
+}
