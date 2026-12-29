@@ -1,0 +1,59 @@
+{
+  "manifest": {
+    "manifestVersion": "1.0",
+    "publishingInformation": {
+      "locales": {
+        "ar-SA": {
+          "name": "مساعد رمضان",
+          "summary": "مواقيت الإمساك والإفطار والتنبيه قبل الفجر في قابس.",
+          "description": "مساعد رمضان باللغة العربية، يعرض مواقيت الإمساك والإفطار ويقدم تنبيهاً قبل الفجر بعشر دقائق.",
+          "examplePhrases": [
+            "أليكسا افتحي مساعد رمضان",
+            "متى الإمساك اليوم",
+            "متى الإفطار اليوم",
+            "ذكريني قبل الفجر بعشر دقائق"
+          ],
+          "keywords": [
+            "رمضان",
+            "الإمساك",
+            "الإفطار",
+            "الفجر",
+            "قابس"
+          ]
+        }
+      },
+      "isAvailableWorldwide": false,
+      "testingInstructions": "استبدل القيم النائبة في هذا الملف، ثم اختبر المهارة في Alexa Developer Console."
+    },
+    "apis": {
+      "custom": {
+        "endpoint": {
+          "uri": "REPLACE_WITH_DEPLOYED_AWS_LAMBDA_ARN"
+        },
+        "interfaces": [
+          {
+            "type": "ALEXA_PRESENTATION_APL"
+          }
+        ]
+      }
+    },
+    "permissions": [
+      {
+        "name": "alexa::alerts:reminders:skill:readwrite"
+      }
+    ],
+    "privacyAndCompliance": {
+      "allowsPurchases": false,
+      "usesPersonalInfo": false,
+      "isChildDirected": false,
+      "isExportCompliant": true,
+      "containsAds": false,
+      "locales": {
+        "ar-SA": {
+          "privacyPolicyUrl": "REPLACE_WITH_PRIVACY_POLICY_URL",
+          "termsOfUseUrl": "REPLACE_WITH_TERMS_OF_USE_URL"
+        }
+      }
+    }
+  }
+}
