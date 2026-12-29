@@ -102,7 +102,7 @@ test('supplies absolute event timestamps for a live APL countdown', () => {
   assert.match(JSON.stringify(apl), /imsakNextTargetEpoch/);
   assert.match(JSON.stringify(apl), /iftarNextTargetEpoch/);
   assert.match(JSON.stringify(apl), /حان الموعد/);
-  assert.match(source, /hijriDayLabel: day && Number\.isInteger\(day\.hijri_day\)/);
+  assert.match(source, /hijriDayLabel: displayDay && Number\.isInteger\(displayDay\.hijri_day\)/);
   assert.match(source, /imsakTodayTargetEpoch/);
   assert.match(source, /iftarTodayTargetEpoch/);
   const tickTargets = apl.handleTick[0].commands.map((command) => command.componentId);
