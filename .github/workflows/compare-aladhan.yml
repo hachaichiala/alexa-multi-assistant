@@ -57,7 +57,7 @@ jobs:
             --latitude "$LATITUDE" \
             --longitude "$LONGITUDE" \
             --method "$METHOD" \
-            --output "data/gabes-$YEAR-aladhan-candidate.json" \\
+            --output "data/gabes-$YEAR-aladhan-candidate.json" \
             --report "reports/gabes-$YEAR-onboarding.json"
       - name: Compare against local reference
         env:
