@@ -45,5 +45,6 @@ test('requires a registered timetable with at least 29 days for date confirmatio
     availableDays: 29
   });
   assert.throws(() => validateRamadanStartDate('2027-02-30', 'Gabes', lookup), /valid YYYY-MM-DD/);
+  assert.throws(() => validateRamadanStartDate('2027-02-09', 'Gabes', lookup, 2026), /configured Ramadan year/);
   assert.throws(() => validateRamadanStartDate('2027-02-09', 'Sousse', lookup), /No suitable registered/);
 });
