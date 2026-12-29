@@ -7,14 +7,15 @@ const ramadanSettings = require('../data/ramadan-calendar-settings.json');
 const fs = require('node:fs');
 const path = require('node:path');
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../skill-package/skill.json.template'), 'utf8'));
+const interactionModel = JSON.parse(fs.readFileSync(path.join(__dirname, '../skill-package/interactionModels/ar-SA.json'), 'utf8'));
 const { validateReleaseReadiness } = require('../src/release-readiness');
 
 test('reports current publication blockers without failing normal builds', () => {
-  const report = validateReleaseReadiness({ registry, ramadanSettings, manifest });
+  const report = validateReleaseReadiness({ registry, ramadanSettings, manifest, interactionModel });
   assert.equal(report.status, 'BLOCKED');
   assert.equal(report.ready, false);
   assert.ok(report.blockers.includes('verified_prayer_dataset'));
-  assert.ok(report.blockers.includes('ramadan_dates_confirmed'));
+  assert.ok(report.checks.some((item) => item.name === 'ramadan_date_confirmation_flow' && item.status === 'PASS'));
   assert.ok(report.blockers.includes('lambda_endpoint'));
   assert.ok(report.blockers.includes('privacy_policy_url'));
   assert.ok(report.blockers.includes('terms_url'));
@@ -64,6 +65,7 @@ test('does not accept a conflicted or unverified dataset as production-ready', (
     registry: candidateRegistry,
     ramadanSettings: { ...ramadanSettings, status: 'official' },
     manifest,
+    interactionModel,
     targetYear: 2027
   });
   assert.ok(report.blockers.includes('verified_prayer_dataset'));
@@ -78,7 +80,8 @@ test('blocks invalid or reversed Ramadan and Eid dates', () => {
       start_date: '2027-02-30',
       eid_date: '2027-02-01'
     },
-    manifest
+    manifest,
+    interactionModel
   });
   assert.ok(report.blockers.includes('ramadan_dates_valid'));
 });
