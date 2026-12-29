@@ -67,7 +67,7 @@ test('passes each saved city into timetable and reminder calculations', () => {
 test('uses localized city metadata rather than a fixed Gabes label', () => {
   assert.match(source, /function cityLabel\(city\)/);
   assert.match(source, /record\.arabicName \|\| record\.city/);
-  assert.match(source, /getLocalDate\(new Date\(\), city\)/);
+  assert.match(source, /getLocalDate\(now, city\)/);
 });
 
 
