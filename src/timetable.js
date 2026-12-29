@@ -28,6 +28,12 @@ function validateDay(day) {
       validated[field] = day[field];
     }
   }
+  if (day.hijri_day !== undefined) {
+    if (!Number.isInteger(day.hijri_day) || day.hijri_day < 1 || day.hijri_day > 30) {
+      throw new RangeError('hijri_day must be an integer from 1 to 30.');
+    }
+    validated.hijri_day = day.hijri_day;
+  }
   const complete = fields.every((field) => validated[field] !== undefined);
   if (complete) {
     const minutes = fields.map((field) => {
