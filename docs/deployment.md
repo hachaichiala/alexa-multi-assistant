@@ -95,3 +95,26 @@ npm run release:readiness
 ```
 
 Review and commit `data/ramadan-calendar-settings.json`, then rebuild and redeploy the Lambda package. The date update does not change prayer timetable rows or promote an unverified timetable.
+
+
+## Replace the temporary 2027 timetable with the uploaded local timetable
+
+When the 2027 local timetable is supplied, prepare its prayer rows in the existing dataset JSON structure. Keep one object per Ramadan day with a consecutive Gregorian date, all six prayer times, and the fasting rules. The replacement command validates the file and updates the existing Gabes 2027 dataset and registry entry together.
+
+Preview the replacement:
+
+```sh
+npm run timetable:replace -- --input=/path/to/gabes-2027.json --source="Local 2027 timetable, issuing authority" --status=verified-local
+```
+
+Apply only after reviewing the preview:
+
+```sh
+npm run timetable:replace -- --input=/path/to/gabes-2027.json --source="Local 2027 timetable, issuing authority" --status=verified-local --apply
+npm test
+npm run validate:reference-data
+```
+
+Use `transcribed-with-source-conflict` when the uploaded source contains an unresolved discrepancy. A dataset with documented conflicts cannot be marked `verified-local`.
+
+This workflow checks file integrity, metadata, dates, prayer-time order, and fasting rules. It does not compare the 2026 and 2027 timetables, calculate annual time differences, or apply offsets. The 2027 file replaces the temporary mapped file directly.
