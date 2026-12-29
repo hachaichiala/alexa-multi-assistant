@@ -4,23 +4,98 @@ const path = require('node:path');
 const registry = require('../data/registry.json');
 const { createTimetable } = require('./timetable');
 
+const DATA_DIRECTORY = path.resolve(__dirname, '..', 'data');
+
+function validateRegistry() {
+  if (!registry || !Array.isArray(registry.datasets)) {
+    throw new TypeError('Dataset registry must contain a datasets array.');
+  }
+
+  const ids = new Set();
+  const keys = new Set();
+  for (const entry of registry.datasets) {
+    if (!entry || typeof entry.id !== 'string' || !entry.id.trim() ||
+        typeof entry.city !== 'string' || !entry.city.trim() ||
+        typeof entry.country !== 'string' || !/^[A-Z]{2}$/.test(entry.country) ||
+        typeof entry.timezone !== 'string' || typeof entry.file !== 'string' ||
+        !Number.isInteger(entry.year) || entry.year < 1900 || entry.year > 2200) {
+      throw new TypeError('Dataset registry contains an invalid entry.');
+    }
+
+    if (ids.has(entry.id)) throw new TypeError('Dataset registry contains a duplicate id.');
+    ids.add(entry.id);
+
+    const key = entry.city.trim().toLowerCase() + ':' + entry.year;
+    if (keys.has(key)) throw new TypeError('Dataset registry contains a duplicate city and year.');
+    keys.add(key);
+
+    if (path.basename(entry.file) !== entry.file || !/^[a-z0-9][a-z0-9._-]*\.json$/i.test(entry.file)) {
+      throw new TypeError('Dataset file must be a JSON filename inside the data directory.');
+    }
+
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: entry.timezone });
+    } catch {
+      throw new TypeError('Dataset registry contains an invalid IANA timezone.');
+    }
+  }
+}
+
+validateRegistry();
+
 function listDatasets() {
   return Object.freeze(registry.datasets.map((entry) => Object.freeze({ ...entry })));
 }
 
+function getAvailableCities() {
+  const cities = new Map();
+  for (const entry of registry.datasets) {
+    const key = entry.city.trim().toLowerCase();
+    if (!cities.has(key)) {
+      cities.set(key, Object.freeze({
+        city: entry.city,
+        country: entry.country,
+        timezone: entry.timezone,
+        years: Object.freeze([])
+      }));
+    }
+    const current = cities.get(key);
+    if (!current.years.includes(entry.year)) {
+      cities.set(key, Object.freeze({
+        ...current,
+        years: Object.freeze([...current.years, entry.year].sort((a, b) => a - b))
+      }));
+    }
+  }
+  return Object.freeze([...cities.values()]);
+}
+
+function getAvailableYears(city) {
+  const normalizedCity = String(city || '').trim().toLowerCase();
+  if (!normalizedCity) return Object.freeze([]);
+  return Object.freeze(registry.datasets
+    .filter((entry) => entry.city.trim().toLowerCase() === normalizedCity)
+    .map((entry) => entry.year)
+    .sort((a, b) => a - b));
+}
+
 function getDataset(options = {}) {
-  const city = String(options.city || 'gabes').trim().toLowerCase();
+  const city = String(options.city || 'Gabes').trim().toLowerCase();
   const year = Number(options.year || 2026);
   if (!Number.isInteger(year) || year < 1900 || year > 2200) {
     throw new RangeError('Dataset year must be an integer from 1900 to 2200.');
   }
 
   const entry = registry.datasets.find((item) =>
-    item.city.toLowerCase() === city && item.year === year
+    item.city.trim().toLowerCase() === city && item.year === year
   );
   if (!entry) return null;
 
-  const data = require(path.join('../data', entry.file));
+  const filePath = path.resolve(DATA_DIRECTORY, entry.file);
+  if (!filePath.startsWith(DATA_DIRECTORY + path.sep)) {
+    throw new TypeError('Dataset file must remain inside the data directory.');
+  }
+  const data = require(filePath);
   if (data.city !== entry.city || data.country !== entry.country ||
       data.timezone !== entry.timezone || data.year !== entry.year) {
     throw new TypeError('Dataset metadata does not match its registry entry.');
@@ -37,4 +112,4 @@ function getDataset(options = {}) {
   });
 }
 
-module.exports = { listDatasets, getDataset };
+module.exports = { listDatasets, getAvailableCities, getAvailableYears, getDataset };
