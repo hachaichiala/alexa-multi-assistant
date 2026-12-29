@@ -34,6 +34,16 @@ function cityLabel(city) {
   return record ? (record.arabicName || record.city) : String(city || '');
 }
 
+function countdownLabel(event, city) {
+  const result = getEventCountdown(event, new Date(), city);
+  if (!result) return 'غير متاح';
+  const { hours, minutes } = result.remaining;
+  if (hours === 0 && minutes === 0) return 'حان الموعد';
+  if (hours === 0) return 'باقي ' + minutes + ' دقيقة';
+  if (minutes === 0) return 'باقي ' + hours + ' ساعة';
+  return 'باقي ' + hours + ' ساعة و' + minutes + ' دقيقة';
+}
+
 function addRamadanDisplay(handlerInput, responseBuilder, day, status, city = 'Gabes') {
   const interfaces = Alexa.getSupportedInterfaces(handlerInput.requestEnvelope);
   if (!interfaces['Alexa.Presentation.APL']) return responseBuilder;
@@ -48,6 +58,8 @@ function addRamadanDisplay(handlerInput, responseBuilder, day, status, city = 'G
           date: getLocalDate(new Date(), city),
           imsak: day ? day.imsak : '--:--',
           iftar: day ? day.iftar : '--:--',
+          imsakCountdown: countdownLabel('imsak', city),
+          iftarCountdown: countdownLabel('iftar', city),
           prayerTimes: day && day.sunrise && day.dhuhr && day.asr && day.isha
             ? 'الفجر ' + day.fajr + '  |  الشروق ' + day.sunrise + '  |  الظهر ' + day.dhuhr +
               '  |  العصر ' + day.asr + '  |  المغرب ' + day.maghrib + '  |  العشاء ' + day.isha
