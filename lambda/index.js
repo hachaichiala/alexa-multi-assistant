@@ -80,7 +80,6 @@ function addRamadanDisplay(handlerInput, responseBuilder, day, status, city = 'G
           imsakCountdown: countdownLabel('imsak', city),
           iftarCountdown: countdownLabel('iftar', city),
           imsakTargetEpoch: countdownTargetEpoch('imsak', new Date(), city),
-          imsakNextTargetEpoch: nextCountdownTargetEpoch('imsak', new Date(), city),
           iftarTargetEpoch: countdownTargetEpoch('iftar', new Date(), city),
           imsakNextTargetEpoch: nextCountdownTargetEpoch('imsak', new Date(), city),
           iftarNextTargetEpoch: nextCountdownTargetEpoch('iftar', new Date(), city),
