@@ -58,6 +58,20 @@
           ]
         },
         {
+          "name": "SetCityIntent",
+          "slots": [
+            {
+              "name": "City",
+              "type": "SupportedCity"
+            }
+          ],
+          "samples": [
+            "اجعل مدينتي {City}",
+            "اختر مدينة {City}",
+            "غيّر المدينة إلى {City}"
+          ]
+        },
+        {
           "name": "EnableReminderPreferenceIntent",
           "slots": [],
           "samples": [
@@ -135,6 +149,20 @@
                 "synonyms": [
                   "المغرب",
                   "الفطور"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SupportedCity",
+          "values": [
+            {
+              "name": {
+                "value": "قابس",
+                "synonyms": [
+                  "Gabes",
+                  "مدينة قابس"
                 ]
               }
             }
