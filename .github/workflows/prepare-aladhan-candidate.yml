@@ -77,6 +77,7 @@ jobs:
         run: |
           npm run check
           npm run check:city-slot
+          npm test
       - name: Import and validate candidate
         env:
           CITY: ${{ inputs.city }}
