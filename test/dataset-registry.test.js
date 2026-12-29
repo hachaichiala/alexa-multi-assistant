@@ -29,12 +29,12 @@ test('returns unique selectable cities with their registered years', () => {
     timezone: 'Africa/Tunis',
     arabicName: 'قابس',
     aliases: ['مدينة قابس'],
-    years: [2026]
+    years: [2026, 2027]
   }]);
 });
 
 test('returns only registered years for a selected city', () => {
-  assert.deepEqual(getAvailableYears('gabes'), [2026]);
+  assert.deepEqual(getAvailableYears('gabes'), [2026, 2027]);
   assert.deepEqual(getAvailableYears('Sousse'), []);
   assert.deepEqual(getAvailableYears(''), []);
   assert.ok(Object.isFrozen(getAvailableYears('Gabes')));
