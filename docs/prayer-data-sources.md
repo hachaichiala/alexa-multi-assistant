@@ -208,3 +208,16 @@ npm test
 ```
 
 The CI workflow runs the check automatically and fails if the interaction model omits a registered city or includes a city absent from the registry. This keeps voice recognition aligned with runtime eligibility. The backend still validates every requested city against the runtime registry, so Alexa recognition alone never grants timetable access.
+
+
+## Production release readiness gate
+
+Generate the current publication report with:
+
+```sh
+npm run release:readiness
+```
+
+The report distinguishes a successful code build from permission to publish. It checks for a verified-local timetable for the configured city and Ramadan year, confirmed Ramadan and Eid dates, a deployed Lambda ARN, public HTTPS privacy and terms URLs, the Reminders permission, the APL interface, and the Arabic publishing locale.
+
+Use `npm run release:strict` to return a failing exit code while any publication blocker remains. The normal CI workflow records the report as an artifact but does not fail a build merely because external deployment details or verified future-year data are not yet available.
