@@ -1,7 +1,7 @@
 'use strict';
 
 const Alexa = require('ask-sdk-core');
-const { getDay, getEventCountdown, getLocalDate, getUpcomingPreFajr } = require('../src/ramadan-service');
+const { getDay, getEventCountdown, getLocalDate, getUpcomingPreFajr, getTimetableAvailability } = require('../src/ramadan-service');
 const { buildPreFajrReminder } = require('../src/reminders');
 const { createReminder } = require('../src/reminders-api');
 
@@ -130,6 +130,23 @@ const PrayerTimesIntentHandler = {
       '، والعشاء ' + day.isha + '.';
     const responseBuilder = handlerInput.responseBuilder.speak(speech);
     return addRamadanDisplay(handlerInput, responseBuilder, day, 'مواقيت الصلاة اليوم').getResponse();
+  }
+};
+
+
+const AvailableCitiesIntentHandler = {
+  canHandle(handlerInput) {
+    return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
+      Alexa.getIntentName(handlerInput.requestEnvelope) === 'AvailableCitiesIntent';
+  },
+  handle(handlerInput) {
+    const availability = getTimetableAvailability();
+    const years = availability.years.length
+      ? availability.years.join(' و')
+      : 'لا توجد سنوات مسجلة';
+    const speech = 'المدينة المسجلة حالياً هي قابس. السنوات التي تتوفر لها بيانات مرجعية هي ' +
+      years + '. لا تتوفر حالياً مواقيت موثقة لعام 2027، ولن أستخدم مواقيت سنة أخرى بدلاً منها.';
+    return handlerInput.responseBuilder.speak(speech).getResponse();
   }
 };
 
@@ -286,6 +303,7 @@ exports.handler = Alexa.SkillBuilders.custom()
     IftarIntentHandler,
     CountdownIntentHandler,
     PrayerTimesIntentHandler,
+    AvailableCitiesIntentHandler,
     PreFajrReminderIntentHandler,
     YesIntentHandler,
     NoIntentHandler,
