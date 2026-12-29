@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { normalizeUserSettings, updateUserSettings, DEFAULT_REMINDER_MINUTES } = require('../src/user-settings');
 
 const cities = [
-  { city: 'Gabes', country: 'TN', timezone: 'Africa/Tunis', years: [2026] }
+  { city: 'Gabes', country: 'TN', timezone: 'Africa/Tunis', arabicName: 'قابس', aliases: ['مدينة قابس'], years: [2026] }
 ];
 
 test('creates safe defaults from a registered city and its time zone', () => {
@@ -51,4 +51,11 @@ test('does not invent a default city when the registry is empty', () => {
     preFajrReminderEnabled: false,
     reminderMinutes: 10
   });
+});
+
+
+test('resolves canonical, Arabic, and registered alias city names', () => {
+  assert.equal(normalizeUserSettings({ city: 'مدينة قابس' }, cities).city, 'Gabes');
+  assert.equal(updateUserSettings({}, { city: 'قابس' }, cities).city, 'Gabes');
+  assert.equal(updateUserSettings({}, { city: 'Gabes' }, cities).city, 'Gabes');
 });
