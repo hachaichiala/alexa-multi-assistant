@@ -94,7 +94,7 @@ test('supplies absolute event timestamps for a live APL countdown', () => {
   assert.match(source, /iftarTargetEpoch: countdownTargetEpoch/);
   assert.match(source, /imsakNextTargetEpoch: nextCountdownTargetEpoch/);
   assert.match(source, /iftarNextTargetEpoch: nextCountdownTargetEpoch/);
-  assert.match(source, /function localDateTimeToEpoch/);
+  assert.match(source, /require\('\.\.\/src\/apl-countdown'\)/);
   const apl = require('../skill-package/apl-documents/ramadan-home.json');
   assert.equal(apl.handleTick[0].minimumDelay, 1000);
   assert.equal(apl.handleTick[0].commands.length, 2);
