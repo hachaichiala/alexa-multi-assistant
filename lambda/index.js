@@ -175,6 +175,36 @@ const AvailableCitiesIntentHandler = {
 };
 
 
+
+const SetCityIntentHandler = {
+  canHandle(handlerInput) {
+    return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
+      Alexa.getIntentName(handlerInput.requestEnvelope) === 'SetCityIntent';
+  },
+  async handle(handlerInput) {
+    const requestedCity = Alexa.getSlotValue(handlerInput.requestEnvelope, 'City');
+    const cities = getAvailableCities();
+    const selected = cities.find((entry) =>
+      entry.city.toLowerCase() === String(requestedCity || '').trim().toLowerCase()
+    ) || (String(requestedCity || '').trim() === 'قابس'
+      ? cities.find((entry) => entry.city === 'Gabes')
+      : null);
+
+    if (!selected) {
+      const available = cities.map((entry) => entry.city === 'Gabes' ? 'قابس' : entry.city).join('، ');
+      return handlerInput.responseBuilder
+        .speak('لا تتوفر بيانات مواقيت موثقة للمدينة المطلوبة. المدن المتاحة حالياً: ' + (available || 'لا توجد مدن مسجلة') + '.')
+        .getResponse();
+    }
+
+    await saveUserSettings(handlerInput, { city: selected.city });
+    return handlerInput.responseBuilder
+      .speak('تم حفظ مدينتك المفضلة: ' + (selected.city === 'Gabes' ? 'قابس' : selected.city) +
+        '. المنطقة الزمنية المعتمدة هي ' + selected.timezone + '.')
+      .getResponse();
+  }
+};
+
 const EnableReminderPreferenceIntentHandler = {
   canHandle(handlerInput) {
     return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
@@ -358,6 +388,7 @@ exports.handler = Alexa.SkillBuilders.custom()
     CountdownIntentHandler,
     PrayerTimesIntentHandler,
     AvailableCitiesIntentHandler,
+    SetCityIntentHandler,
     EnableReminderPreferenceIntentHandler,
     DisableReminderPreferenceIntentHandler,
     PreFajrReminderIntentHandler,
