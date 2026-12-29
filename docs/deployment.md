@@ -19,9 +19,20 @@ The ZIP root must contain `lambda/index.js`, `src/`, `data/`, `skill-package/apl
 5. Set memory to 256 MB and timeout to 10 seconds as initial settings.
 6. Save the function and copy its full Lambda ARN.
 
-Do not add prayer times as environment variables. The Gabes 2026 timetable and the user-approved 2027 timetable mapped from the same reference ship in the ZIP. The provisional 2027 announcement dates are in `data/ramadan-calendar-settings.json`. To apply the official announcement, set `RAMADAN_START_DATE` and `RAMADAN_EID_DATE` in Lambda environment variables using `YYYY-MM-DD`, or update the JSON file and rebuild/redeploy. The runtime validates both dates and exposes their weekdays. Changing these dates does not alter the prayer-time reference mapping. The 2027 timetable uses the first 29 rows of the 2026 reference in Ramadan-day order.
+Do not add prayer times as environment variables. The Gabes 2026 timetable and a temporary mapped 2027 dataset ship in the ZIP. The temporary 2027 data uses the first 29 Ramadan-day rows from the 2026 reference for interim operation and testing only. It is not a verified local 2027 timetable and does not satisfy the production release gate. The provisional 2027 announcement dates are in `data/ramadan-calendar-settings.json`. After an official date announcement, set `RAMADAN_START_DATE` and `RAMADAN_EID_DATE` in Lambda environment variables using `YYYY-MM-DD`, or update the JSON file and rebuild/redeploy. Date updates do not alter prayer-time data.
 
-## 3. Configure persistent user settings\n\n1. Create a DynamoDB table named `AlexaRamadanUserSettings` in the same AWS region as the Lambda function, unless you choose another name.\n2. Set the partition key to `id` with type String. The Alexa SDK DynamoDB persistence adapter uses this key for the user record.\n3. Keep `createTable: false` in the adapter configuration. Provision the table before testing the skill.\n4. Set the Lambda environment variable `USER_SETTINGS_TABLE` to the table name.\n5. Give the Lambda execution role permission to read and write items in this table (`dynamodb:GetItem`, `dynamodb:PutItem`, and `dynamodb:UpdateItem`) and keep CloudWatch Logs permissions.\n6. Keep the table in the same region used by the Lambda execution role.\n\nThe skill stores each Alexa user's selected registered city, its registry-defined timezone, and the pre-Fajr reminder preference. The default reminder preference is off. Enabling the preference does not create reminders automatically. Each dated reminder still requires the Alexa global permission and the user's explicit confirmation.\n\n## 4. Configure the Alexa skill
+## 3. Configure persistent user settings
+
+1. Create a DynamoDB table named `AlexaRamadanUserSettings` in the same AWS region as the Lambda function, unless you choose another name.
+2. Set the partition key to `id` with type String. The Alexa SDK DynamoDB persistence adapter uses this key for the user record.
+3. Keep `createTable: false` in the adapter configuration. Provision the table before testing the skill.
+4. Set the Lambda environment variable `USER_SETTINGS_TABLE` to the table name.
+5. Give the Lambda execution role permission to read and write items in this table (`dynamodb:GetItem`, `dynamodb:PutItem`, and `dynamodb:UpdateItem`) and keep CloudWatch Logs permissions.
+6. Keep the table in the same region used by the Lambda execution role.
+
+The skill stores each Alexa user's selected registered city, its registry-defined timezone, and the pre-Fajr reminder preference. The default reminder preference is off. Enabling the preference does not create reminders automatically. Each dated reminder still requires the Alexa global permission and the user's explicit confirmation.
+
+## 4. Configure the Alexa skill
 
 1. Create or open the skill in Alexa Developer Console.
 2. Set the primary locale to Arabic (Saudi Arabia), `ar-SA`, because the supplied interaction model uses this locale. Confirm availability for the target Alexa marketplace and test devices before publication.
@@ -42,7 +53,7 @@ Do not add prayer times as environment variables. The Gabes 2026 timetable and t
 
 ## Important release limits
 
-- Gabes Ramadan 2027 prayer times use the project owner's approved 2026 reference mapped in Ramadan-day order. The 2027 calendar dates remain provisional until official announcement. The inherited source discrepancy is documented in the dataset.
+- The temporary Gabes 2027 timetable is mapped from the 2026 reference for interim operation only. It is not verified local 2027 data. Ramadan and Eid dates remain provisional until an official announcement.
 - The calendar source has a one-minute discrepancy for 1 March 2026. The March-page values are selected and the discrepancy is documented in the data file.
 - The interaction model uses `ar-SA`. Do not claim a Tunisia-specific Alexa locale unless Amazon lists and supports one for the target marketplace.
 - Replace the privacy policy and terms URLs with real public pages controlled by the publisher. Do not submit the placeholders.
@@ -66,7 +77,7 @@ Commit the generated `skill-package/interactionModels/ar-SA.json` with the regis
 
 A successful CI build does not mean the skill is ready for publication. Review the `release-readiness` artifact from the latest build. The report must show `READY` before submitting the skill. A `BLOCKED` report identifies missing verified prayer data, unconfirmed Ramadan dates, deployment ARN, or public policy URLs.
 
-For the current 2027 target, the provisional dates and the absence of a verified Gabes 2027 timetable block production publication. Do not replace the missing timetable with the 2026 dataset or an unverified API candidate.
+For the current 2027 target, provisional Ramadan and Eid dates and the absence of a verified local Gabes 2027 timetable block production publication. The temporary mapped dataset supports interim operation only and does not pass the verified-data release check. An unverified API candidate also cannot pass this check.
 
 
 ## Prepare future city data
