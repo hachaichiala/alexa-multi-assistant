@@ -6,12 +6,13 @@
   "start_date": "2027-02-08",
   "eid_date": "2027-03-09",
   "status": "provisional",
-  "source": "User-confirmed provisional dates, pending official announcement",
+  "source": "Provisional project default from the owner's instruction; each Alexa user confirms the local first day through the skill after the announcement.",
   "last_updated": "2026-12-29",
   "notes": [
-    "The provisional first day is Monday 2027-02-08.",
-    "The provisional Eid al-Fitr date is Tuesday 2027-03-09.",
-    "The dates are 29 days apart, corresponding to a 29-day Ramadan followed by Eid.",
-    "This file stores date announcements only. It does not provide verified 2027 daily prayer times."
+    "The provisional project default first day is Monday 2027-02-08.",
+    "The provisional project default Eid al-Fitr date is Tuesday 2027-03-09.",
+    "These shared defaults are not official announcements. Each Alexa user confirms the first day through the skill after the local announcement.",
+    "A user-confirmed first day is saved in that user's DynamoDB settings and shifts timetable rows by Ramadan-day order.",
+    "This file stores shared fallback dates only. Prayer timetable data is managed separately."
   ]
 }
