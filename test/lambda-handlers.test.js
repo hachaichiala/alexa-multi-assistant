@@ -16,6 +16,9 @@ test('registers every custom and confirmation intent handler', () => {
     'IftarIntentHandler',
     'CountdownIntentHandler',
     'PrayerTimesIntentHandler',
+    'AvailableCitiesIntentHandler',
+    'EnableReminderPreferenceIntentHandler',
+    'DisableReminderPreferenceIntentHandler',
     'PreFajrReminderIntentHandler',
     'YesIntentHandler',
     'NoIntentHandler',
@@ -31,4 +34,18 @@ test('renders the APL dashboard from launch and schedule responses', () => {
   assert.match(source, /addRamadanDisplay\(handlerInput, responseBuilder, day/);
   assert.match(source, /return addRamadanDisplay\(handlerInput, responseBuilder, day/);
   assert.match(source, /Alexa\.Presentation\.APL\.RenderDocument/);
+});
+
+test('configures persistent DynamoDB storage for user preferences', () => {
+  assert.match(source, /DynamoDbPersistenceAdapter/);
+  assert.match(source, /USER_SETTINGS_TABLE/);
+  assert.match(source, /withPersistenceAdapter\(persistenceAdapter\)/);
+  assert.match(source, /savePersistentAttributes\(\)/);
+});
+
+test('keeps reminder preference changes behind explicit Arabic intents', () => {
+  assert.match(source, /EnableReminderPreferenceIntent/);
+  assert.match(source, /DisableReminderPreferenceIntent/);
+  assert.match(source, /preFajrReminderEnabled: true/);
+  assert.match(source, /preFajrReminderEnabled: false/);
 });
