@@ -39,3 +39,24 @@ test('subtracts reminder minutes across midnight', () => {
   assert.equal(subtractMinutes('05:10', 10), '05:00');
   assert.equal(subtractMinutes('00:05', 10), '23:55');
 });
+
+
+test('preserves validated Hijri day numbers for the Ramadan dashboard', () => {
+  assert.deepEqual(validateDay({
+    date: '2027-02-08',
+    hijri_day: 1,
+    fajr: '05:39',
+    maghrib: '18:07'
+  }), {
+    date: '2027-02-08',
+    hijri_day: 1,
+    fajr: '05:39',
+    maghrib: '18:07'
+  });
+  assert.throws(() => validateDay({
+    date: '2027-02-08',
+    hijri_day: 31,
+    fajr: '05:39',
+    maghrib: '18:07'
+  }), /hijri_day/);
+});
