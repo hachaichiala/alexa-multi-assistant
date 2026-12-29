@@ -2,10 +2,16 @@
 
 const DEFAULT_REMINDER_MINUTES = 10;
 
+function findCityRecord(requestedCity, cities = []) {
+  const normalized = typeof requestedCity === 'string' ? requestedCity.trim().toLocaleLowerCase() : '';
+  if (!normalized || !Array.isArray(cities)) return null;
+  return cities.find((entry) => [entry.city, entry.arabicName, ...(entry.aliases || [])]
+    .some((name) => typeof name === 'string' && name.trim().toLocaleLowerCase() === normalized)) || null;
+}
+
 function normalizeUserSettings(settings = {}, cities = []) {
   const available = Array.isArray(cities) ? cities : [];
-  const requestedCity = typeof settings.city === 'string' ? settings.city.trim().toLowerCase() : '';
-  const cityRecord = available.find((entry) => entry.city.toLowerCase() === requestedCity) ||
+  const cityRecord = findCityRecord(settings.city, available) ||
     available.find((entry) => entry.city.toLowerCase() === 'gabes') ||
     available[0];
 
@@ -40,9 +46,7 @@ function updateUserSettings(current = {}, changes = {}, cities = []) {
     if (typeof changes.city !== 'string' || !changes.city.trim()) {
       throw new TypeError('City must be a non-empty registered city name.');
     }
-    const selected = available.find((entry) =>
-      entry.city.toLowerCase() === changes.city.trim().toLowerCase()
-    );
+    const selected = findCityRecord(changes.city, available);
     if (!selected) {
       throw new RangeError('The selected city has no registered prayer timetable.');
     }
@@ -59,4 +63,4 @@ function updateUserSettings(current = {}, changes = {}, cities = []) {
   return normalizeUserSettings(next, available);
 }
 
-module.exports = { DEFAULT_REMINDER_MINUTES, normalizeUserSettings, updateUserSettings };
+module.exports = { DEFAULT_REMINDER_MINUTES, findCityRecord, normalizeUserSettings, updateUserSettings };
