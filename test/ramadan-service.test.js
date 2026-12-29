@@ -1,0 +1,33 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  TIME_ZONE, getLocalDate, getLocalMinutes, getDay, getEventCountdown
+} = require('../src/ramadan-service');
+
+test('uses the Tunisia time zone for local date and time', () => {
+  const instant = new Date('2026-02-17T00:30:00.000Z');
+  assert.equal(TIME_ZONE, 'Africa/Tunis');
+  assert.equal(getLocalDate(instant), '2026-02-17');
+  assert.equal(getLocalMinutes(instant), 90);
+});
+
+test('loads the selected Gabes Ramadan day and aligns imsak with Fajr', () => {
+  const day = getDay('2026-03-01');
+  assert.equal(day.fajr, '05:25');
+  assert.equal(day.imsak, '05:25');
+  assert.equal(day.preFajrReminder, '05:15');
+  assert.equal(day.iftar, '18:19');
+});
+
+test('returns no schedule when a date is outside the published timetable', () => {
+  assert.equal(getDay('2026-03-19'), null);
+});
+
+test('calculates iftar countdown using Tunisia local time', () => {
+  const instant = new Date('2026-02-17T16:00:00.000Z');
+  const result = getEventCountdown('iftar', instant);
+  assert.equal(result.time, '18:07');
+  assert.equal(result.remaining.text, '0h 07m');
+});
