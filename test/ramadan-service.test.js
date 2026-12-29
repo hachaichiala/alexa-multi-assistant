@@ -107,3 +107,25 @@ test('keeps the requested city in timetable availability', () => {
     city: null, years: [], timeZone: null
   });
 });
+
+
+test('maps timetable rows by Ramadan day when the user confirms a shifted start date', () => {
+  const first = getDay('2027-02-09', 'Gabes', '2027-02-09');
+  const second = getDay('2027-02-10', 'Gabes', '2027-02-09');
+  assert.equal(first.hijri_day, 1);
+  assert.equal(first.fajr, '05:39');
+  assert.equal(first.date, '2027-02-09');
+  assert.equal(second.hijri_day, 2);
+  assert.equal(second.fajr, '05:38');
+  assert.equal(getDay('2027-02-08', 'Gabes', '2027-02-09'), null);
+  assert.equal(getDay('2027-03-10', 'Gabes', '2027-02-09'), null);
+});
+
+test('applies the confirmed start date to countdowns and pre-Fajr reminders', () => {
+  const countdown = getEventCountdown('iftar', '2027-02-09', 'Gabes', '2027-02-09');
+  assert.equal(countdown.date, '2027-02-09');
+  assert.equal(countdown.time, '18:07');
+  const reminder = getUpcomingPreFajr('2027-02-08', 'Gabes', '2027-02-09');
+  assert.equal(reminder.date, '2027-02-09');
+  assert.equal(reminder.reminderTime, '05:29');
+});
