@@ -41,6 +41,7 @@ function prepareLocalTimetableReplacement(datasetInput, registryInput, options =
     source,
     verification: status
   };
+  delete dataset.reference_mapping;
   const report = validateDatasetData(dataset);
   const updatedEntry = { ...entry, status, source };
   const registry = {
