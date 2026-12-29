@@ -3,22 +3,27 @@
 const path = require('node:path');
 const registry = require('../data/registry.json');
 const { createTimetable } = require('./timetable');
+const { validateDatasetData } = require('./dataset-validator');
+
+const RUNTIME_DATASET_STATUSES = new Set(['verified-local', 'transcribed-with-source-conflict']);
 
 const DATA_DIRECTORY = path.resolve(__dirname, '..', 'data');
 
-function validateRegistry() {
-  if (!registry || !Array.isArray(registry.datasets)) {
+function validateRegistryEntries(entries) {
+  if (!Array.isArray(entries)) {
     throw new TypeError('Dataset registry must contain a datasets array.');
   }
 
   const ids = new Set();
   const keys = new Set();
-  for (const entry of registry.datasets) {
+  for (const entry of entries) {
     if (!entry || typeof entry.id !== 'string' || !entry.id.trim() ||
         typeof entry.city !== 'string' || !entry.city.trim() ||
         typeof entry.country !== 'string' || !/^[A-Z]{2}$/.test(entry.country) ||
         typeof entry.timezone !== 'string' || typeof entry.file !== 'string' ||
-        !Number.isInteger(entry.year) || entry.year < 1900 || entry.year > 2200) {
+        !Number.isInteger(entry.year) || entry.year < 1900 || entry.year > 2200 ||
+        typeof entry.source !== 'string' || !entry.source.trim() ||
+        typeof entry.status !== 'string' || !RUNTIME_DATASET_STATUSES.has(entry.status)) {
       throw new TypeError('Dataset registry contains an invalid entry.');
     }
 
@@ -39,6 +44,14 @@ function validateRegistry() {
       throw new TypeError('Dataset registry contains an invalid IANA timezone.');
     }
   }
+  return true;
+}
+
+function validateRegistry() {
+  if (!registry || !Array.isArray(registry.datasets)) {
+    throw new TypeError('Dataset registry must contain a datasets array.');
+  }
+  validateRegistryEntries(registry.datasets);
 }
 
 validateRegistry();
@@ -97,10 +110,12 @@ function getDataset(options = {}) {
   }
   const data = require(filePath);
   if (data.city !== entry.city || data.country !== entry.country ||
-      data.timezone !== entry.timezone || data.year !== entry.year) {
+      data.timezone !== entry.timezone || data.year !== entry.year ||
+      data.verification !== entry.status) {
     throw new TypeError('Dataset metadata does not match its registry entry.');
   }
 
+  validateDatasetData(data);
   const days = createTimetable(data.days);
   if (days.length === 0) throw new TypeError('A prayer timetable dataset must contain at least one day.');
 
@@ -112,4 +127,4 @@ function getDataset(options = {}) {
   });
 }
 
-module.exports = { listDatasets, getAvailableCities, getAvailableYears, getDataset };
+module.exports = { listDatasets, getAvailableCities, getAvailableYears, getDataset, validateRegistryEntries };
