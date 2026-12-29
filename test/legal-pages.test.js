@@ -54,3 +54,11 @@ test('privacy policy discloses the saved user-confirmed Ramadan start date', () 
   assert.match(privacy, /Ramadan first-day date you confirm through the skill/i);
   assert.match(privacy, /confirmation time and confirmation method/i);
 });
+
+
+const terms = fs.readFileSync(path.join(root, 'docs/terms-of-use.md'), 'utf8');
+
+test('terms explain that Alexa date confirmation records the user's selection', () => {
+  assert.match(terms, /confirm the first day of Ramadan through the Alexa skill/i);
+  assert.match(terms, /does not certify the date as an official announcement/i);
+});
