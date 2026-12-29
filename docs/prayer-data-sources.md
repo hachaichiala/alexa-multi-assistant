@@ -228,3 +228,8 @@ Use `npm run release:strict` to return a failing exit code while any publication
 The manual GitHub Actions workflow `Prepare AlAdhan city candidate` runs the existing importer for any configured city and year. It requires the city name, country code, IANA timezone, year, and explicit latitude and longitude. The calculation method is configurable and defaults to method 18.
 
 The workflow runs the onboarding validator and uploads the candidate JSON plus its onboarding report as a 30-day artifact. It does not commit files, update `data/registry.json`, or activate runtime data. Coordinates and calculation method must be checked before interpreting the returned times. A successful onboarding report means structural readiness for human review only.
+
+
+## User-approved 2027 reference mapping
+
+The Gabes 2027 runtime dataset reuses the 2026 local reference by Ramadan-day sequence, as explicitly approved by the project owner. The first reference day (2026-02-17) maps to the first provisional 2027 Ramadan day (2027-02-08), and subsequent days map in order. The 29-day provisional 2027 Ramadan period uses the first 29 rows of the 2026 reference. The 2026 source dates, source document, and inherited 1 March source conflict remain documented in the 2027 dataset. This is an intentional operational reference policy, not an API-derived schedule.
