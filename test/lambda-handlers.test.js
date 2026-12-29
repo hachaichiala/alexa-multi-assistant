@@ -97,7 +97,7 @@ test('supplies absolute event timestamps for a live APL countdown', () => {
   assert.match(source, /require\('\.\.\/src\/apl-countdown'\)/);
   const apl = require('../skill-package/apl-documents/ramadan-home.json');
   assert.equal(apl.handleTick[0].minimumDelay, 1000);
-  assert.equal(apl.handleTick[0].commands.length, 3);
+  assert.equal(apl.handleTick[0].commands.length, 8);
   assert.match(JSON.stringify(apl), /utcTime/);
   assert.match(JSON.stringify(apl), /imsakNextTargetEpoch/);
   assert.match(JSON.stringify(apl), /iftarNextTargetEpoch/);
@@ -112,4 +112,14 @@ test('supplies absolute event timestamps for a live APL countdown', () => {
   assert.ok(components.some((component) => component.id === 'fastingStatus'));
   assert.match(JSON.stringify(apl), /وقت الصيام/);
   assert.match(JSON.stringify(apl), /لم يبدأ الصيام بعد/);
+  assert.match(source, /const nextDay = getDay\(nextDate, city\)/);
+  assert.match(source, /nextDayStartEpoch: localDateTimeToEpoch/);
+  assert.match(source, /nextDayImsakTargetEpoch/);
+  assert.match(source, /nextDayIftarTargetEpoch/);
+  const rolloverTargets = apl.handleTick[0].commands.map((command) => command.componentId);
+  for (const id of ['gregorianDate', 'hijriDayLabel', 'imsakTime', 'iftarTime', 'prayerTimes']) {
+    assert.ok(rolloverTargets.includes(id), id + ' must update at local midnight');
+  }
+  assert.match(JSON.stringify(apl), /nextDayStartEpoch/);
+  assert.match(JSON.stringify(apl), /خارج جدول رمضان/);
 });
