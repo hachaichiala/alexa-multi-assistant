@@ -25,7 +25,7 @@ jobs:
       - name: Require completed publisher details
         shell: bash
         run: |
-          if grep -R -n -E '\\[Publisher legal name\\]|\\[Publisher contact email\\]' docs/privacy-policy.md docs/terms-of-use.md; then
+          if grep -R -n -E '\[Publisher legal name\]|\[Publisher contact email\]' docs/privacy-policy.md docs/terms-of-use.md; then
             echo "Replace publisher name and contact email before publishing."
             exit 1
           fi
