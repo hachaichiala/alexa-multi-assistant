@@ -150,7 +150,7 @@ test('supplies absolute event timestamps for a live APL countdown', () => {
 
 test('supports voice confirmation and persistent storage of the Ramadan start date', () => {
   assert.match(source, /SetRamadanStartDateIntent/);
-  assert.match(source, /validateRamadanStartDate\(startDate, settings\.city, getDatasetForDate\)/);
+  assert.match(source, /validateRamadanStartDate\(startDate, settings\.city, getDatasetForDate, getRamadanCalendar\(\)\.year\)/);
   assert.match(source, /pendingRamadanStartDate/);
   assert.match(source, /ramadanStartDateStatus: 'user-confirmed'/);
   assert.match(source, /ramadanStartDateConfirmedAt: new Date\(\)\.toISOString\(\)/);
