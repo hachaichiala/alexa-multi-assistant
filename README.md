@@ -14,7 +14,7 @@ An Arabic-first Alexa skill for Ramadan prayer and fasting times, starting in Ga
 ## Ramadan date announcement and manual correction
 
 - Stores Monday 8 February 2027 as the provisional first day of Ramadan and Tuesday 9 March 2027 as the provisional Eid al-Fitr date, pending the official announcement.
-- Keeps announcement dates separate from daily prayer times. The 2027 prayer timetable is not yet verified or included.
+- Keeps announcement dates separate from daily prayer times. The temporary 2027 timetable is mapped from the 2026 reference for interim use and is not verified local 2027 data.
 - Lets each Alexa user confirm or change the first day of Ramadan by voice after the local announcement.
 - Stores the confirmed start date, confirmation time, and source in that user's DynamoDB settings. No code change or Lambda redeployment is required.
 - Applies the confirmed date to the timetable by Ramadan-day order, including Imsak, Iftar, countdowns, and pre-Fajr reminders.
