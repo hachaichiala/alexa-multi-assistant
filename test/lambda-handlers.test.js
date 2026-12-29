@@ -18,6 +18,8 @@ test('registers every custom and confirmation intent handler', () => {
     'PrayerTimesIntentHandler',
     'AvailableCitiesIntentHandler',
     'SetCityIntentHandler',
+    'SetRamadanStartDateIntentHandler',
+    'RamadanStartDateStatusIntentHandler',
     'EnableReminderPreferenceIntentHandler',
     'DisableReminderPreferenceIntentHandler',
     'PreFajrReminderIntentHandler',
@@ -142,4 +144,27 @@ test('supplies absolute event timestamps for a live APL countdown', () => {
   }
   assert.match(JSON.stringify(apl), /nextDayStartEpoch/);
   assert.match(JSON.stringify(apl), /خارج جدول رمضان/);
+});
+
+
+test('supports voice confirmation and persistent storage of the Ramadan start date', () => {
+  assert.match(source, /SetRamadanStartDateIntent/);
+  assert.match(source, /validateRamadanStartDate\(startDate, settings\.city, getDatasetForDate\)/);
+  assert.match(source, /pendingRamadanStartDate/);
+  assert.match(source, /ramadanStartDateStatus: 'user-confirmed'/);
+  assert.match(source, /ramadanStartDateConfirmedAt: new Date\(\)\.toISOString\(\)/);
+  assert.match(source, /RamadanStartDateStatusIntent/);
+  assert.match(source, /effectiveCalendarStartDate\(settings\)/);
+});
+
+test('routes all fasting calculations through the user-confirmed Ramadan start date', () => {
+  assert.match(source, /getDay\(new Date\(\), city, calendarStartDate\)/);
+  assert.match(source, /getEventCountdown\(event, new Date\(\), city, calendarStartDate\)/);
+  assert.match(source, /getUpcomingPreFajr\(new Date\(\), settings\.city, calendarStartDate\)/);
+  const model = require('../skill-package/interactionModels/ar-SA.json');
+  const intentNames = model.interactionModel.languageModel.intents.map((intent) => intent.name);
+  assert.ok(intentNames.includes('SetRamadanStartDateIntent'));
+  assert.ok(intentNames.includes('RamadanStartDateStatusIntent'));
+  const dateIntent = model.interactionModel.languageModel.intents.find((intent) => intent.name === 'SetRamadanStartDateIntent');
+  assert.equal(dateIntent.slots[0].type, 'AMAZON.DATE');
 });
