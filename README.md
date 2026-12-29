@@ -42,7 +42,7 @@ An Arabic-first Alexa skill for Ramadan prayer and fasting times, starting in Ga
 - Includes `skill-package/skill.json.template` with the APL interface and reminder permission configured as a deployment template.
 - Includes unit tests for timetable behavior, countdowns, Arabic interaction model, APL bindings, and reminder payload timing.
 
-## Reminder permission requirements
+## Persistent user settings\n\n- Stores per-user settings through the Alexa DynamoDB persistence adapter.\n- Derives the saved city timezone from the verified city registry. Users cannot save an unregistered city or override its timezone.\n- Stores the preference for the ten-minute pre-Fajr reminder. The default is off.\n- Supports Arabic voice commands to enable or disable the reminder preference. A successful reminder creation also records the preference as enabled.\n- The preference does not bypass Alexa permission or per-reminder confirmation. Alexa still asks the user to approve each dated reminder before creating it.\n- Configure `USER_SETTINGS_TABLE` and provision the DynamoDB table before deployment. See `docs/deployment.md`.\n\n## Reminder permission requirements
 
 Alexa requires the skill to request the global Reminders read/write permission and obtain explicit customer consent for each reminder. The reminder payload builder, permission-gated API client, and in-session yes/no confirmation flow are implemented. The global reminder permission still needs enabling in the Alexa Developer Console. The Fajr timetable changes daily, so a fixed-time daily recurring reminder would not match the published timetable. The skill must schedule the specific day's reminder only after the customer approves its exact time.
 
@@ -62,7 +62,7 @@ The supplied 2026 Gabes prayer calendar is the reference source. The duplicate 2
 ## Deployment status
 
 - GitHub Actions validates the code and builds the `alexa-ramadan-lambda` ZIP artifact.
-- The ZIP contains the Lambda handler, runtime dependencies, timetable data, and APL document.
+- The ZIP contains the Lambda handler, runtime dependencies, timetable data, and APL document. User preferences are stored in DynamoDB and are not held in the ZIP.
 - Follow `docs/deployment.md` to configure AWS Lambda and Alexa Developer Console.
 - AWS deployment, skill account configuration, live reminder permission flow, and physical Echo Show testing remain outstanding.
 - The current dataset covers Gabes Ramadan 2026 only. A verified current-year timetable and city selection are required before a current production release.
