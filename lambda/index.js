@@ -1,12 +1,33 @@
 'use strict';
 
 const Alexa = require('ask-sdk-core');
+const { DynamoDbPersistenceAdapter } = require('ask-sdk-dynamodb-persistence-adapter');
+const { getAvailableCities } = require('../src/dataset-registry');
+const { normalizeUserSettings, updateUserSettings } = require('../src/user-settings');
 const { getDay, getEventCountdown, getLocalDate, getUpcomingPreFajr, getTimetableAvailability } = require('../src/ramadan-service');
 const { buildPreFajrReminder } = require('../src/reminders');
 const { createReminder } = require('../src/reminders-api');
 
 const REMINDER_PERMISSION = 'alexa::alerts:reminders:skill:readwrite';
 const aplDocument = require('../skill-package/apl-documents/ramadan-home.json');
+const persistenceAdapter = new DynamoDbPersistenceAdapter({
+  tableName: process.env.USER_SETTINGS_TABLE || 'AlexaRamadanUserSettings',
+  createTable: false
+});
+
+async function loadUserSettings(handlerInput) {
+  const attributes = await handlerInput.attributesManager.getPersistentAttributes();
+  return normalizeUserSettings(attributes.userSettings || {}, getAvailableCities());
+}
+
+async function saveUserSettings(handlerInput, changes) {
+  const attributes = await handlerInput.attributesManager.getPersistentAttributes();
+  const current = normalizeUserSettings(attributes.userSettings || {}, getAvailableCities());
+  attributes.userSettings = updateUserSettings(current, changes, getAvailableCities());
+  handlerInput.attributesManager.setPersistentAttributes(attributes);
+  await handlerInput.attributesManager.savePersistentAttributes();
+  return attributes.userSettings;
+}
 
 function addRamadanDisplay(handlerInput, responseBuilder, day, status) {
   const interfaces = Alexa.getSupportedInterfaces(handlerInput.requestEnvelope);
@@ -55,10 +76,12 @@ const LaunchRequestHandler = {
   canHandle(handlerInput) {
     return Alexa.getRequestType(handlerInput.requestEnvelope) === 'LaunchRequest';
   },
-  handle(handlerInput) {
+  async handle(handlerInput) {
+    const settings = await loadUserSettings(handlerInput);
+    const cityName = settings.city === 'Gabes' ? 'قابس' : settings.city;
     const day = getDay();
     const speech = day
-      ? 'مرحباً بك في مساعد رمضان في قابس. الإمساك اليوم الساعة ' + day.imsak +
+      ? 'مرحباً بك في مساعد رمضان في ' + cityName + '. الإمساك اليوم الساعة ' + day.imsak +
         '، والإفطار الساعة ' + day.iftar + '. يمكنك السؤال عن الوقت المتبقي للإفطار.'
       : 'مرحباً بك في مساعد رمضان. لا يتوفر جدول اليوم ضمن البيانات الحالية.';
     const responseBuilder = handlerInput.responseBuilder
@@ -151,12 +174,40 @@ const AvailableCitiesIntentHandler = {
   }
 };
 
+
+const EnableReminderPreferenceIntentHandler = {
+  canHandle(handlerInput) {
+    return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
+      Alexa.getIntentName(handlerInput.requestEnvelope) === 'EnableReminderPreferenceIntent';
+  },
+  async handle(handlerInput) {
+    const settings = await saveUserSettings(handlerInput, { preFajrReminderEnabled: true });
+    return handlerInput.responseBuilder
+      .speak('تم حفظ تفضيلك لتنبيه الفجر قبل الموعد بعشر دقائق. سأطلب موافقتك على وقت كل تنبيه قبل إنشائه.')
+      .getResponse();
+  }
+};
+
+const DisableReminderPreferenceIntentHandler = {
+  canHandle(handlerInput) {
+    return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
+      Alexa.getIntentName(handlerInput.requestEnvelope) === 'DisableReminderPreferenceIntent';
+  },
+  async handle(handlerInput) {
+    await saveUserSettings(handlerInput, { preFajrReminderEnabled: false });
+    return handlerInput.responseBuilder
+      .speak('تم إيقاف تفضيل تنبيه الفجر. لن أطلب إعداد تنبيه جديد حتى تفعّله من جديد.')
+      .getResponse();
+  }
+};
+
 const PreFajrReminderIntentHandler = {
   canHandle(handlerInput) {
     return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
       Alexa.getIntentName(handlerInput.requestEnvelope) === 'PreFajrReminderIntent';
   },
-  handle(handlerInput) {
+  async handle(handlerInput) {
+    await loadUserSettings(handlerInput);
     const pending = getUpcomingPreFajr();
     if (!pending) {
       return handlerInput.responseBuilder
@@ -221,6 +272,7 @@ const YesIntentHandler = {
       });
       delete attributes.pendingPreFajrReminder;
       handlerInput.attributesManager.setSessionAttributes(attributes);
+      await saveUserSettings(handlerInput, { preFajrReminderEnabled: true });
       return handlerInput.responseBuilder
         .speak('تم إعداد تنبيه الفجر ليوم ' + pending.date + ' عند الساعة ' + pending.reminderTime + '.')
         .getResponse();
@@ -298,6 +350,7 @@ const ErrorHandler = {
 };
 
 exports.handler = Alexa.SkillBuilders.custom()
+  .withPersistenceAdapter(persistenceAdapter)
   .addRequestHandlers(
     LaunchRequestHandler,
     ImsakIntentHandler,
@@ -305,6 +358,8 @@ exports.handler = Alexa.SkillBuilders.custom()
     CountdownIntentHandler,
     PrayerTimesIntentHandler,
     AvailableCitiesIntentHandler,
+    EnableReminderPreferenceIntentHandler,
+    DisableReminderPreferenceIntentHandler,
     PreFajrReminderIntentHandler,
     YesIntentHandler,
     NoIntentHandler,
