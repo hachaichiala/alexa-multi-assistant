@@ -367,6 +367,25 @@ const PreFajrReminderIntentHandler = {
   }
 };
 
+const PreFajrReminderStatusIntentHandler = {
+  canHandle(handlerInput) {
+    return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
+      Alexa.getIntentName(handlerInput.requestEnvelope) === 'PreFajrReminderStatusIntent';
+  },
+  async handle(handlerInput) {
+    const record = await loadReminderRecord(handlerInput);
+    if (!record) {
+      return handlerInput.responseBuilder
+        .speak('لم تسجل المهارة أي تنبيه فجر تم إنشاؤه بنجاح حتى الآن.')
+        .getResponse();
+    }
+    return handlerInput.responseBuilder
+      .speak('آخر تنبيه فجر أنشأته المهارة كان ليوم ' + record.date +
+        ' عند الساعة ' + record.reminderTime + '.')
+      .getResponse();
+  }
+};
+
 const YesIntentHandler = {
   canHandle(handlerInput) {
     return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
@@ -505,6 +524,7 @@ exports.handler = Alexa.SkillBuilders.custom()
     EnableReminderPreferenceIntentHandler,
     DisableReminderPreferenceIntentHandler,
     PreFajrReminderIntentHandler,
+    PreFajrReminderStatusIntentHandler,
     YesIntentHandler,
     NoIntentHandler,
     HelpIntentHandler,
