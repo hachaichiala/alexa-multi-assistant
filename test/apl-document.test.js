@@ -16,6 +16,7 @@ test('Echo Show home screen binds city, date, imsak and iftar data', () => {
     '${payload.ramadan.date}',
     '${payload.ramadan.imsak}',
     '${payload.ramadan.iftar}',
+    '${payload.ramadan.prayerTimes}',
     '${payload.ramadan.status}'
   ]) {
     assert.ok(serialized.includes(binding), 'Missing APL binding: ' + binding);
