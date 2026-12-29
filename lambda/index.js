@@ -38,13 +38,13 @@ function speakSchedule(handlerInput, event) {
       .getResponse();
   }
   if (event === 'imsak') {
-    return handlerInput.responseBuilder
-      .speak('وقت الإمساك اليوم في قابس هو الساعة ' + day.imsak + '، وهو وقت الفجر.')
-      .getResponse();
+    const responseBuilder = handlerInput.responseBuilder
+      .speak('وقت الإمساك اليوم في قابس هو الساعة ' + day.imsak + '، وهو وقت الفجر.');
+    return addRamadanDisplay(handlerInput, responseBuilder, day, 'موعد الإمساك').getResponse();
   }
-  return handlerInput.responseBuilder
-    .speak('موعد الإفطار اليوم في قابس هو الساعة ' + day.iftar + '، عند أذان المغرب.')
-    .getResponse();
+  const responseBuilder = handlerInput.responseBuilder
+    .speak('موعد الإفطار اليوم في قابس هو الساعة ' + day.iftar + '، عند أذان المغرب.');
+  return addRamadanDisplay(handlerInput, responseBuilder, day, 'موعد الإفطار').getResponse();
 }
 
 const LaunchRequestHandler = {
@@ -57,10 +57,10 @@ const LaunchRequestHandler = {
       ? 'مرحباً بك في مساعد رمضان في قابس. الإمساك اليوم الساعة ' + day.imsak +
         '، والإفطار الساعة ' + day.iftar + '. يمكنك السؤال عن الوقت المتبقي للإفطار.'
       : 'مرحباً بك في مساعد رمضان. لا يتوفر جدول اليوم ضمن البيانات الحالية.';
-    return handlerInput.responseBuilder
+    const responseBuilder = handlerInput.responseBuilder
       .speak(speech)
-      .reprompt('قل: متى الإفطار؟ أو متى الإمساك؟')
-      .getResponse();
+      .reprompt('قل: متى الإفطار؟ أو متى الإمساك؟');
+    return addRamadanDisplay(handlerInput, responseBuilder, day, day ? 'رمضان كريم' : 'لا تتوفر بيانات اليوم').getResponse();
   }
 };
 
@@ -99,10 +99,11 @@ const CountdownIntentHandler = {
         .getResponse();
     }
     const label = event === 'imsak' ? 'الإمساك' : 'الإفطار';
-    return handlerInput.responseBuilder
+    const day = getDay(result.date);
+    const responseBuilder = handlerInput.responseBuilder
       .speak('الوقت المتبقي على ' + label + ' هو ' +
-        result.remaining.hours + ' ساعة و' + result.remaining.minutes + ' دقيقة.')
-      .getResponse();
+        result.remaining.hours + ' ساعة و' + result.remaining.minutes + ' دقيقة.');
+    return addRamadanDisplay(handlerInput, responseBuilder, day, 'الوقت المتبقي على ' + label).getResponse();
   }
 };
 
@@ -259,6 +260,9 @@ exports.handler = Alexa.SkillBuilders.custom()
     ImsakIntentHandler,
     IftarIntentHandler,
     CountdownIntentHandler,
+    PreFajrReminderIntentHandler,
+    YesIntentHandler,
+    NoIntentHandler,
     HelpIntentHandler,
     CancelAndStopIntentHandler,
     FallbackIntentHandler
