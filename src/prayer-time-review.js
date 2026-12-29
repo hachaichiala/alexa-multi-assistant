@@ -72,7 +72,7 @@ function reviewPrayerComparison(comparison, options = {}) {
     findings,
     automatic_correction_applied: false,
     runtime_promotion_applied: false,
-    human_approval_required: status !== 'PASS'
+    human_approval_required: true
   };
 }
 
