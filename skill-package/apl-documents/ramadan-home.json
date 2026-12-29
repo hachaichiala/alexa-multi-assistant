@@ -107,7 +107,7 @@
             "items": [
               {
                 "type": "Text",
-                "text": "${payload.ramadan.imsakCountdown}",
+                "text": "المتبقي للإمساك\n${payload.ramadan.imsakCountdown}",
                 "fontSize": "18dp",
                 "color": "#D9EAF7",
                 "textAlign": "center",
@@ -115,7 +115,7 @@
               },
               {
                 "type": "Text",
-                "text": "${payload.ramadan.iftarCountdown}",
+                "text": "المتبقي للإفطار\n${payload.ramadan.iftarCountdown}",
                 "fontSize": "18dp",
                 "color": "#F0B429",
                 "textAlign": "center",
