@@ -113,7 +113,7 @@ test('supplies absolute event timestamps for a live APL countdown', () => {
   assert.match(JSON.stringify(apl), /وقت الصيام/);
   assert.match(JSON.stringify(apl), /لم يبدأ الصيام بعد/);
   assert.match(source, /const nextDay = getDay\(nextDate, city\)/);
-  assert.match(source, /nextDayStartEpoch: localDateTimeToEpoch/);
+  assert.match(source, /const nextDayStartEpoch = localDateTimeToEpoch/);
   assert.match(source, /nextDayImsakTargetEpoch/);
   assert.match(source, /nextDayIftarTargetEpoch/);
   const rolloverTargets = apl.handleTick[0].commands.map((command) => command.componentId);
