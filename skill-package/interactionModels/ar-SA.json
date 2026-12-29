@@ -38,6 +38,16 @@
           ]
         },
         {
+          "name": "PrayerTimesIntent",
+          "slots": [],
+          "samples": [
+            "مواقيت الصلاة اليوم",
+            "ما هي مواقيت الصلاة",
+            "اذكر أوقات الصلاة اليوم",
+            "متى الصلوات اليوم"
+          ]
+        },
+        {
           "name": "PreFajrReminderIntent",
           "slots": [],
           "samples": [
