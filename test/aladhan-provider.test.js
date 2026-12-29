@@ -79,7 +79,7 @@ test('falls back to monthly calendars when the annual endpoint returns an API er
         return { ok: true, status: 200, json: async () => ({ code: 500, status: 'SERVER_ERROR', data: 'temporary error' }) };
       }
       const month = Number(url.pathname.split('/').at(-1));
-      const monthDays = days.filter((day) => Number(day.date.slice(5, 7)) === month);
+      const monthDays = days.filter((day) => Number(day.date.gregorian.date.slice(3, 5)) === month);
       return { ok: true, status: 200, json: async () => ({ code: 200, data: monthDays }) };
     }
   });
