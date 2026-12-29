@@ -2,7 +2,12 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { listDatasets, getDataset } = require('../src/dataset-registry');
+const {
+  listDatasets,
+  getAvailableCities,
+  getAvailableYears,
+  getDataset
+} = require('../src/dataset-registry');
 
 test('lists registered city and year datasets with provenance metadata', () => {
   const entries = listDatasets();
@@ -14,6 +19,22 @@ test('lists registered city and year datasets with provenance metadata', () => {
     entry.year === 2026 &&
     entry.file === 'gabes-2026-ramadan.json'
   ));
+});
+
+test('returns unique selectable cities with their registered years', () => {
+  assert.deepEqual(getAvailableCities(), [{
+    city: 'Gabes',
+    country: 'TN',
+    timezone: 'Africa/Tunis',
+    years: [2026]
+  }]);
+});
+
+test('returns only registered years for a selected city', () => {
+  assert.deepEqual(getAvailableYears('gabes'), [2026]);
+  assert.deepEqual(getAvailableYears('Sousse'), []);
+  assert.deepEqual(getAvailableYears(''), []);
+  assert.ok(Object.isFrozen(getAvailableYears('Gabes')));
 });
 
 test('loads and validates the registered Gabes 2026 timetable', () => {
