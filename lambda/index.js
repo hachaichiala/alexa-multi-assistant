@@ -2,6 +2,29 @@
 
 const Alexa = require('ask-sdk-core');
 const { getDay, getEventCountdown, getLocalDate } = require('../src/ramadan-service');
+const aplDocument = require('../skill-package/apl-documents/ramadan-home.json');
+
+function addRamadanDisplay(handlerInput, responseBuilder, day, status) {
+  const interfaces = Alexa.getSupportedInterfaces(handlerInput.requestEnvelope);
+  if (!interfaces['Alexa.Presentation.APL']) return responseBuilder;
+  responseBuilder.addDirective({
+    type: 'Alexa.Presentation.APL.RenderDocument',
+    token: 'ramadan-home',
+    document: aplDocument,
+    datasources: {
+      payload: {
+        ramadan: {
+          city: 'قابس',
+          date: getLocalDate(),
+          imsak: day ? day.imsak : '--:--',
+          iftar: day ? day.iftar : '--:--',
+          status: status || 'رمضان كريم'
+        }
+      }
+    }
+  });
+  return responseBuilder;
+}
 
 function speakSchedule(handlerInput, event) {
   const day = getDay();
