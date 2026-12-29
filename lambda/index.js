@@ -311,6 +311,58 @@ const SetCityIntentHandler = {
   }
 };
 
+const SetRamadanStartDateIntentHandler = {
+  canHandle(handlerInput) {
+    return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
+      Alexa.getIntentName(handlerInput.requestEnvelope) === 'SetRamadanStartDateIntent';
+  },
+  async handle(handlerInput) {
+    const settings = await loadUserSettings(handlerInput);
+    const startDate = Alexa.getSlotValue(handlerInput.requestEnvelope, 'StartDate');
+    try {
+      const validated = validateRamadanStartDate(startDate, settings.city, getDatasetForDate);
+      const attributes = handlerInput.attributesManager.getSessionAttributes();
+      attributes.pendingRamadanStartDate = {
+        startDate: validated.startDate,
+        city: validated.city
+      };
+      handlerInput.attributesManager.setSessionAttributes(attributes);
+      const spokenDate = new Intl.DateTimeFormat('ar-TN', {
+        dateStyle: 'full', timeZone: 'UTC'
+      }).format(new Date(validated.startDate + 'T00:00:00.000Z'));
+      return handlerInput.responseBuilder
+        .speak('تأكيد بداية رمضان في ' + cityLabel(settings.city) + '. هل تؤكد أن أول يوم من رمضان هو ' +
+          spokenDate + '؟ عند موافقتك سأعتمد هذا التاريخ في حساب الإمساك والإفطار والتنبيهات.')
+        .reprompt('قل نعم لاعتماد التاريخ أو لا للإلغاء.')
+        .getResponse();
+    } catch (error) {
+      return handlerInput.responseBuilder
+        .speak('لم أتمكن من اعتماد التاريخ. أدخل تاريخاً كاملاً ضمن سنة تتوفر لها بيانات مواقيت مسجلة في مدينتك.')
+        .getResponse();
+    }
+  }
+};
+
+const RamadanStartDateStatusIntentHandler = {
+  canHandle(handlerInput) {
+    return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
+      Alexa.getIntentName(handlerInput.requestEnvelope) === 'RamadanStartDateStatusIntent';
+  },
+  async handle(handlerInput) {
+    const settings = await loadUserSettings(handlerInput);
+    const date = effectiveCalendarStartDate(settings);
+    const spokenDate = new Intl.DateTimeFormat('ar-TN', {
+      dateStyle: 'full', timeZone: 'UTC'
+    }).format(new Date(date + 'T00:00:00.000Z'));
+    const status = settings.ramadanStartDateStatus === 'user-confirmed'
+      ? 'التاريخ المعتمد بناءً على تأكيدك داخل المهارة هو '
+      : 'التاريخ المبدئي المسجل حالياً هو ';
+    return handlerInput.responseBuilder
+      .speak(status + spokenDate + '. لتغييره قل: أكد أن أول يوم رمضان هو، ثم اذكر التاريخ.')
+      .getResponse();
+  }
+};
+
 const EnableReminderPreferenceIntentHandler = {
   canHandle(handlerInput) {
     return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
@@ -403,6 +455,23 @@ const YesIntentHandler = {
   },
   async handle(handlerInput) {
     const attributes = handlerInput.attributesManager.getSessionAttributes();
+    const pendingCalendar = attributes.pendingRamadanStartDate;
+    if (pendingCalendar) {
+      await saveUserSettings(handlerInput, {
+        ramadanStartDate: pendingCalendar.startDate,
+        ramadanStartDateStatus: 'user-confirmed',
+        ramadanStartDateSource: 'تأكيد المستخدم عبر مهارة أليكسا',
+        ramadanStartDateConfirmedAt: new Date().toISOString()
+      });
+      delete attributes.pendingRamadanStartDate;
+      handlerInput.attributesManager.setSessionAttributes(attributes);
+      return handlerInput.responseBuilder
+        .speak('تم اعتماد ' + pendingCalendar.startDate +
+          ' أول يوم لرمضان في ' + cityLabel(pendingCalendar.city) +
+          ' بناءً على تأكيدك. ستستخدم المهارة هذا التاريخ لحساب مواقيت أيام رمضان والتنبيهات.')
+        .getResponse();
+    }
+
     const pending = attributes.pendingPreFajrReminder;
     if (!pending) {
       return handlerInput.responseBuilder
@@ -465,8 +534,9 @@ const NoIntentHandler = {
   handle(handlerInput) {
     const attributes = handlerInput.attributesManager.getSessionAttributes();
     delete attributes.pendingPreFajrReminder;
+    delete attributes.pendingRamadanStartDate;
     handlerInput.attributesManager.setSessionAttributes(attributes);
-    return handlerInput.responseBuilder.speak('حسناً، لم أضبط أي تنبيه.').getResponse();
+    return handlerInput.responseBuilder.speak('حسناً، ألغيت العملية المعلقة.').getResponse();
   }
 };
 
@@ -477,7 +547,7 @@ const HelpIntentHandler = {
   },
   handle(handlerInput) {
     return handlerInput.responseBuilder
-      .speak('اسألني عن مواقيت الصلاة أو وقت الإمساك أو موعد الإفطار أو الوقت المتبقي لهما، ويمكنك السؤال عن آخر تنبيه للفجر.')
+      .speak('اسألني عن مواقيت الصلاة أو وقت الإمساك أو موعد الإفطار أو الوقت المتبقي لهما. بعد الإعلان عن بداية رمضان، قل: أكد أن أول يوم رمضان هو، ثم اذكر التاريخ. ويمكنك السؤال عن التاريخ المعتمد.')
       .reprompt('كيف أساعدك؟')
       .getResponse();
   }
@@ -531,6 +601,8 @@ exports.handler = Alexa.SkillBuilders.custom()
     PrayerTimesIntentHandler,
     AvailableCitiesIntentHandler,
     SetCityIntentHandler,
+    SetRamadanStartDateIntentHandler,
+    RamadanStartDateStatusIntentHandler,
     EnableReminderPreferenceIntentHandler,
     DisableReminderPreferenceIntentHandler,
     PreFajrReminderIntentHandler,
