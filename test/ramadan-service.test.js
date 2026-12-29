@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  TIME_ZONE, getLocalDate, getLocalMinutes, getDay, getEventCountdown
+  TIME_ZONE, getLocalDate, getLocalMinutes, getDay, getUpcomingPreFajr, getEventCountdown
 } = require('../src/ramadan-service');
 
 test('uses the Tunisia time zone for local date and time', () => {
@@ -38,4 +38,18 @@ test("switches to the next published day after today's iftar", () => {
   assert.equal(result.date, '2026-02-18');
   assert.equal(result.time, '18:08');
   assert.equal(result.remaining.text, '23h 08m');
+});
+
+test('selects the current pre-Fajr reminder before its scheduled time', () => {
+  const instant = new Date('2026-02-16T23:00:00.000Z');
+  const result = getUpcomingPreFajr(instant);
+  assert.equal(result.date, '2026-02-17');
+  assert.equal(result.reminderTime, '05:29');
+});
+
+test('selects tomorrow after today's pre-Fajr reminder has passed', () => {
+  const instant = new Date('2026-02-17T04:30:00.000Z');
+  const result = getUpcomingPreFajr(instant);
+  assert.equal(result.date, '2026-02-18');
+  assert.equal(result.reminderTime, '05:28');
 });
