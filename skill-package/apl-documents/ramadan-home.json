@@ -107,7 +107,7 @@
             "items": [
               {
                 "type": "Text",
-                "text": "${payload.ramadan.imsakTargetEpoch == null ? 'غير متاح' : Math.max(0, payload.ramadan.imsakTargetEpoch - utcTime) <= 0 ? 'حان الموعد' : 'باقي ' + Math.floor(Math.max(0, payload.ramadan.imsakTargetEpoch - utcTime) / 3600000) + ' ساعة و' + Math.floor(Math.max(0, payload.ramadan.imsakTargetEpoch - utcTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor(Math.max(0, payload.ramadan.imsakTargetEpoch - utcTime) % 60000 / 1000) + ' ثانية'}",
+                "text": "${payload.ramadan.imsakTargetEpoch == null ? 'غير متاح' : utcTime < payload.ramadan.imsakTargetEpoch ? 'باقي ' + Math.floor((payload.ramadan.imsakTargetEpoch - utcTime) / 3600000) + ' ساعة و' + Math.floor((payload.ramadan.imsakTargetEpoch - utcTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor((payload.ramadan.imsakTargetEpoch - utcTime) % 60000 / 1000) + ' ثانية' : utcTime < payload.ramadan.imsakTargetEpoch + 60000 ? 'حان الموعد' : payload.ramadan.imsakNextTargetEpoch == null ? 'غير متاح' : 'باقي ' + Math.floor(Math.max(0, payload.ramadan.imsakNextTargetEpoch - utcTime) / 3600000) + ' ساعة و' + Math.floor(Math.max(0, payload.ramadan.imsakNextTargetEpoch - utcTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor(Math.max(0, payload.ramadan.imsakNextTargetEpoch - utcTime) % 60000 / 1000) + ' ثانية'}",
                 "fontSize": "18dp",
                 "color": "#D9EAF7",
                 "textAlign": "center",
@@ -116,7 +116,7 @@
               },
               {
                 "type": "Text",
-                "text": "${payload.ramadan.iftarTargetEpoch == null ? 'غير متاح' : Math.max(0, payload.ramadan.iftarTargetEpoch - utcTime) <= 0 ? 'حان الموعد' : 'باقي ' + Math.floor(Math.max(0, payload.ramadan.iftarTargetEpoch - utcTime) / 3600000) + ' ساعة و' + Math.floor(Math.max(0, payload.ramadan.iftarTargetEpoch - utcTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor(Math.max(0, payload.ramadan.iftarTargetEpoch - utcTime) % 60000 / 1000) + ' ثانية'}",
+                "text": "${payload.ramadan.iftarTargetEpoch == null ? 'غير متاح' : utcTime < payload.ramadan.iftarTargetEpoch ? 'باقي ' + Math.floor((payload.ramadan.iftarTargetEpoch - utcTime) / 3600000) + ' ساعة و' + Math.floor((payload.ramadan.iftarTargetEpoch - utcTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor((payload.ramadan.iftarTargetEpoch - utcTime) % 60000 / 1000) + ' ثانية' : utcTime < payload.ramadan.iftarTargetEpoch + 60000 ? 'حان الموعد' : payload.ramadan.iftarNextTargetEpoch == null ? 'غير متاح' : 'باقي ' + Math.floor(Math.max(0, payload.ramadan.iftarNextTargetEpoch - utcTime) / 3600000) + ' ساعة و' + Math.floor(Math.max(0, payload.ramadan.iftarNextTargetEpoch - utcTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor(Math.max(0, payload.ramadan.iftarNextTargetEpoch - utcTime) % 60000 / 1000) + ' ثانية'}",
                 "fontSize": "18dp",
                 "color": "#F0B429",
                 "textAlign": "center",
@@ -153,13 +153,13 @@
           "type": "SetValue",
           "componentId": "imsakCountdown",
           "property": "text",
-          "value": "${payload.ramadan.imsakTargetEpoch == null ? 'غير متاح' : Math.max(0, payload.ramadan.imsakTargetEpoch - utcTime) <= 0 ? 'حان الموعد' : 'باقي ' + Math.floor(Math.max(0, payload.ramadan.imsakTargetEpoch - utcTime) / 3600000) + ' ساعة و' + Math.floor(Math.max(0, payload.ramadan.imsakTargetEpoch - utcTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor(Math.max(0, payload.ramadan.imsakTargetEpoch - utcTime) % 60000 / 1000) + ' ثانية'}"
+          "value": "${payload.ramadan.imsakTargetEpoch == null ? 'غير متاح' : utcTime < payload.ramadan.imsakTargetEpoch ? 'باقي ' + Math.floor((payload.ramadan.imsakTargetEpoch - utcTime) / 3600000) + ' ساعة و' + Math.floor((payload.ramadan.imsakTargetEpoch - utcTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor((payload.ramadan.imsakTargetEpoch - utcTime) % 60000 / 1000) + ' ثانية' : utcTime < payload.ramadan.imsakTargetEpoch + 60000 ? 'حان الموعد' : payload.ramadan.imsakNextTargetEpoch == null ? 'غير متاح' : 'باقي ' + Math.floor(Math.max(0, payload.ramadan.imsakNextTargetEpoch - utcTime) / 3600000) + ' ساعة و' + Math.floor(Math.max(0, payload.ramadan.imsakNextTargetEpoch - utcTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor(Math.max(0, payload.ramadan.imsakNextTargetEpoch - utcTime) % 60000 / 1000) + ' ثانية'}"
         },
         {
           "type": "SetValue",
           "componentId": "iftarCountdown",
           "property": "text",
-          "value": "${payload.ramadan.iftarTargetEpoch == null ? 'غير متاح' : Math.max(0, payload.ramadan.iftarTargetEpoch - utcTime) <= 0 ? 'حان الموعد' : 'باقي ' + Math.floor(Math.max(0, payload.ramadan.iftarTargetEpoch - utcTime) / 3600000) + ' ساعة و' + Math.floor(Math.max(0, payload.ramadan.iftarTargetEpoch - utcTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor(Math.max(0, payload.ramadan.iftarTargetEpoch - utcTime) % 60000 / 1000) + ' ثانية'}"
+          "value": "${payload.ramadan.iftarTargetEpoch == null ? 'غير متاح' : utcTime < payload.ramadan.iftarTargetEpoch ? 'باقي ' + Math.floor((payload.ramadan.iftarTargetEpoch - utcTime) / 3600000) + ' ساعة و' + Math.floor((payload.ramadan.iftarTargetEpoch - utcTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor((payload.ramadan.iftarTargetEpoch - utcTime) % 60000 / 1000) + ' ثانية' : utcTime < payload.ramadan.iftarTargetEpoch + 60000 ? 'حان الموعد' : payload.ramadan.iftarNextTargetEpoch == null ? 'غير متاح' : 'باقي ' + Math.floor(Math.max(0, payload.ramadan.iftarNextTargetEpoch - utcTime) / 3600000) + ' ساعة و' + Math.floor(Math.max(0, payload.ramadan.iftarNextTargetEpoch - utcTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor(Math.max(0, payload.ramadan.iftarNextTargetEpoch - utcTime) % 60000 / 1000) + ' ثانية'}"
         }
       ]
     }
