@@ -13,7 +13,7 @@
   "source_conflicts": [
     {
       "date": "2026-03-01",
-      "description": "The February page lists Fajr 05:26 and Maghrib 18:18, while the March page lists Fajr 05:25 and Maghrib 18:19 for the same Gregorian date. The March-page values are used pending visual confirmation."
+      "description": "The February page lists Fajr 05:26, sunrise 06:49, Maghrib 18:18, and Isha 19:39, while the March page lists Fajr 05:25, sunrise 06:48, Maghrib 18:19, and Isha 19:40 for the same Gregorian date. The March-page values are used pending visual confirmation."
     }
   ],
   "days": [
@@ -21,181 +21,301 @@
       "date": "2026-02-17",
       "hijri_day": 1,
       "fajr": "05:39",
-      "maghrib": "18:07"
+      "maghrib": "18:07",
+      "sunrise": "07:04",
+      "dhuhr": "12:45",
+      "asr": "15:40",
+      "isha": "19:29"
     },
     {
       "date": "2026-02-18",
       "hijri_day": 2,
       "fajr": "05:38",
-      "maghrib": "18:08"
+      "maghrib": "18:08",
+      "sunrise": "07:03",
+      "dhuhr": "12:45",
+      "asr": "15:40",
+      "isha": "19:30"
     },
     {
       "date": "2026-02-19",
       "hijri_day": 3,
       "fajr": "05:37",
-      "maghrib": "18:09"
+      "maghrib": "18:09",
+      "sunrise": "07:02",
+      "dhuhr": "12:45",
+      "asr": "15:41",
+      "isha": "19:31"
     },
     {
       "date": "2026-02-20",
       "hijri_day": 4,
       "fajr": "05:36",
-      "maghrib": "18:10"
+      "maghrib": "18:10",
+      "sunrise": "07:00",
+      "dhuhr": "12:45",
+      "asr": "15:42",
+      "isha": "19:31"
     },
     {
       "date": "2026-02-21",
       "hijri_day": 5,
       "fajr": "05:35",
-      "maghrib": "18:11"
+      "maghrib": "18:11",
+      "sunrise": "06:59",
+      "dhuhr": "12:45",
+      "asr": "15:42",
+      "isha": "19:32"
     },
     {
       "date": "2026-02-22",
       "hijri_day": 6,
       "fajr": "05:34",
-      "maghrib": "18:12"
+      "maghrib": "18:12",
+      "sunrise": "06:58",
+      "dhuhr": "12:45",
+      "asr": "15:43",
+      "isha": "19:33"
     },
     {
       "date": "2026-02-23",
       "hijri_day": 7,
       "fajr": "05:33",
-      "maghrib": "18:13"
+      "maghrib": "18:13",
+      "sunrise": "06:57",
+      "dhuhr": "12:45",
+      "asr": "15:43",
+      "isha": "19:34"
     },
     {
       "date": "2026-02-24",
       "hijri_day": 8,
       "fajr": "05:32",
-      "maghrib": "18:13"
+      "maghrib": "18:13",
+      "sunrise": "06:56",
+      "dhuhr": "12:45",
+      "asr": "15:44",
+      "isha": "19:35"
     },
     {
       "date": "2026-02-25",
       "hijri_day": 9,
       "fajr": "05:31",
-      "maghrib": "18:14"
+      "maghrib": "18:14",
+      "sunrise": "06:55",
+      "dhuhr": "12:45",
+      "asr": "15:44",
+      "isha": "19:36"
     },
     {
       "date": "2026-02-26",
       "hijri_day": 10,
       "fajr": "05:29",
-      "maghrib": "18:15"
+      "maghrib": "18:15",
+      "sunrise": "06:54",
+      "dhuhr": "12:45",
+      "asr": "15:45",
+      "isha": "19:36"
     },
     {
       "date": "2026-02-27",
       "hijri_day": 11,
       "fajr": "05:28",
-      "maghrib": "18:16"
+      "maghrib": "18:16",
+      "sunrise": "06:53",
+      "dhuhr": "12:45",
+      "asr": "15:46",
+      "isha": "19:37"
     },
     {
       "date": "2026-02-28",
       "hijri_day": 12,
       "fajr": "05:27",
-      "maghrib": "18:17"
+      "maghrib": "18:17",
+      "sunrise": "06:50",
+      "dhuhr": "12:45",
+      "asr": "15:46",
+      "isha": "19:38"
     },
     {
       "date": "2026-03-01",
       "hijri_day": 13,
       "fajr": "05:25",
-      "maghrib": "18:19"
+      "maghrib": "18:19",
+      "sunrise": "06:48",
+      "dhuhr": "12:45",
+      "asr": "15:47",
+      "isha": "19:40"
     },
     {
       "date": "2026-03-02",
       "hijri_day": 14,
       "fajr": "05:24",
-      "maghrib": "18:19"
+      "maghrib": "18:19",
+      "sunrise": "06:46",
+      "dhuhr": "12:45",
+      "asr": "15:48",
+      "isha": "19:40"
     },
     {
       "date": "2026-03-03",
       "hijri_day": 15,
       "fajr": "05:22",
-      "maghrib": "18:20"
+      "maghrib": "18:20",
+      "sunrise": "06:45",
+      "dhuhr": "12:45",
+      "asr": "15:48",
+      "isha": "19:41"
     },
     {
       "date": "2026-03-04",
       "hijri_day": 16,
       "fajr": "05:21",
-      "maghrib": "18:21"
+      "maghrib": "18:21",
+      "sunrise": "06:44",
+      "dhuhr": "12:45",
+      "asr": "15:49",
+      "isha": "19:42"
     },
     {
       "date": "2026-03-05",
       "hijri_day": 17,
       "fajr": "05:20",
-      "maghrib": "18:22"
+      "maghrib": "18:22",
+      "sunrise": "06:43",
+      "dhuhr": "12:45",
+      "asr": "15:49",
+      "isha": "19:43"
     },
     {
       "date": "2026-03-06",
       "hijri_day": 18,
       "fajr": "05:19",
-      "maghrib": "18:23"
+      "maghrib": "18:23",
+      "sunrise": "06:41",
+      "dhuhr": "12:45",
+      "asr": "15:49",
+      "isha": "19:44"
     },
     {
       "date": "2026-03-07",
       "hijri_day": 19,
       "fajr": "05:17",
-      "maghrib": "18:24"
+      "maghrib": "18:24",
+      "sunrise": "06:40",
+      "dhuhr": "12:45",
+      "asr": "15:50",
+      "isha": "19:44"
     },
     {
       "date": "2026-03-08",
       "hijri_day": 20,
       "fajr": "05:16",
-      "maghrib": "18:24"
+      "maghrib": "18:24",
+      "sunrise": "06:39",
+      "dhuhr": "12:45",
+      "asr": "15:50",
+      "isha": "19:45"
     },
     {
       "date": "2026-03-09",
       "hijri_day": 21,
       "fajr": "05:15",
-      "maghrib": "18:25"
+      "maghrib": "18:25",
+      "sunrise": "06:37",
+      "dhuhr": "12:45",
+      "asr": "15:51",
+      "isha": "19:46"
     },
     {
       "date": "2026-03-10",
       "hijri_day": 22,
       "fajr": "05:13",
-      "maghrib": "18:26"
+      "maghrib": "18:26",
+      "sunrise": "06:36",
+      "dhuhr": "12:45",
+      "asr": "15:51",
+      "isha": "19:47"
     },
     {
       "date": "2026-03-11",
       "hijri_day": 23,
       "fajr": "05:12",
-      "maghrib": "18:27"
+      "maghrib": "18:27",
+      "sunrise": "06:35",
+      "dhuhr": "12:45",
+      "asr": "15:51",
+      "isha": "19:48"
     },
     {
       "date": "2026-03-12",
       "hijri_day": 24,
       "fajr": "05:11",
-      "maghrib": "18:28"
+      "maghrib": "18:28",
+      "sunrise": "06:34",
+      "dhuhr": "12:45",
+      "asr": "15:52",
+      "isha": "19:49"
     },
     {
       "date": "2026-03-13",
       "hijri_day": 25,
       "fajr": "05:09",
-      "maghrib": "18:28"
+      "maghrib": "18:28",
+      "sunrise": "06:32",
+      "dhuhr": "12:45",
+      "asr": "15:52",
+      "isha": "19:49"
     },
     {
       "date": "2026-03-14",
       "hijri_day": 26,
       "fajr": "05:08",
-      "maghrib": "18:29"
+      "maghrib": "18:29",
+      "sunrise": "06:31",
+      "dhuhr": "12:45",
+      "asr": "15:52",
+      "isha": "19:50"
     },
     {
       "date": "2026-03-15",
       "hijri_day": 27,
       "fajr": "05:07",
-      "maghrib": "18:30"
+      "maghrib": "18:30",
+      "sunrise": "06:30",
+      "dhuhr": "12:45",
+      "asr": "15:53",
+      "isha": "19:51"
     },
     {
       "date": "2026-03-16",
       "hijri_day": 28,
       "fajr": "05:05",
-      "maghrib": "18:31"
+      "maghrib": "18:31",
+      "sunrise": "06:28",
+      "dhuhr": "12:45",
+      "asr": "15:53",
+      "isha": "19:52"
     },
     {
       "date": "2026-03-17",
       "hijri_day": 29,
       "fajr": "05:04",
-      "maghrib": "18:31"
+      "maghrib": "18:31",
+      "sunrise": "06:27",
+      "dhuhr": "12:45",
+      "asr": "15:53",
+      "isha": "19:53"
     },
     {
       "date": "2026-03-18",
       "hijri_day": 30,
       "fajr": "05:02",
-      "maghrib": "18:32"
+      "maghrib": "18:32",
+      "sunrise": "06:25",
+      "dhuhr": "12:45",
+      "asr": "15:54",
+      "isha": "19:54"
     }
   ]
 }
