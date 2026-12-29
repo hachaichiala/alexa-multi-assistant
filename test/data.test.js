@@ -32,7 +32,7 @@ test('includes all six prayer times for each Ramadan day', () => {
   const fields = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
   for (const day of dataset.days) {
     for (const field of fields) {
-      assert.match(day[field], /^(?:[01]\\d|2[0-3]):[0-5]\\d$/, day.date + ' ' + field);
+      assert.match(day[field], /^(?:[01]\d|2[0-3]):[0-5]\d$/, day.date + ' ' + field);
     }
     const minutes = fields.map((field) => {
       const [hours, mins] = day[field].split(':').map(Number);
