@@ -13,6 +13,7 @@ test('Arabic interaction model exposes fasting time and countdown intents', () =
   assert.ok(intents.includes('ImsakIntent'));
   assert.ok(intents.includes('IftarIntent'));
   assert.ok(intents.includes('CountdownIntent'));
+  assert.ok(intents.includes('PrayerTimesIntent'));
   assert.ok(intents.includes('PreFajrReminderIntent'));
   assert.ok(intents.includes('AMAZON.YesIntent'));
   assert.ok(intents.includes('AMAZON.NoIntent'));
