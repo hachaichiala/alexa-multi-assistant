@@ -40,6 +40,15 @@
             "paddingTop": 8
           },
           {
+            "type": "Text",
+            "text": "${payload.ramadan.hijriDayLabel}",
+            "fontSize": "20dp",
+            "color": "#F0B429",
+            "textAlign": "center",
+            "paddingTop": 6,
+            "id": "hijriDayLabel"
+          },
+          {
             "type": "Container",
             "direction": "row",
             "width": "100%",
@@ -127,6 +136,16 @@
           },
           {
             "type": "Text",
+            "text": "${payload.ramadan.imsakTodayTargetEpoch == null || payload.ramadan.iftarTodayTargetEpoch == null ? 'حالة الصيام غير متاحة' : utcTime < payload.ramadan.imsakTodayTargetEpoch ? 'لم يبدأ الصيام بعد' : utcTime < payload.ramadan.iftarTodayTargetEpoch ? 'وقت الصيام' : 'انتهى صيام اليوم'}",
+            "fontSize": "22dp",
+            "fontWeight": "bold",
+            "color": "#FFFFFF",
+            "textAlign": "center",
+            "paddingTop": 16,
+            "id": "fastingStatus"
+          },
+          {
+            "type": "Text",
             "text": "${payload.ramadan.prayerTimes}",
             "fontSize": "18dp",
             "color": "#FFFFFF",
@@ -160,6 +179,12 @@
           "componentId": "iftarCountdown",
           "property": "text",
           "value": "${payload.ramadan.iftarTargetEpoch == null ? 'غير متاح' : utcTime < payload.ramadan.iftarTargetEpoch ? 'باقي ' + Math.floor((payload.ramadan.iftarTargetEpoch - utcTime) / 3600000) + ' ساعة و' + Math.floor((payload.ramadan.iftarTargetEpoch - utcTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor((payload.ramadan.iftarTargetEpoch - utcTime) % 60000 / 1000) + ' ثانية' : utcTime < payload.ramadan.iftarTargetEpoch + 60000 ? 'حان الموعد' : payload.ramadan.iftarNextTargetEpoch == null ? 'غير متاح' : 'باقي ' + Math.floor(Math.max(0, payload.ramadan.iftarNextTargetEpoch - utcTime) / 3600000) + ' ساعة و' + Math.floor(Math.max(0, payload.ramadan.iftarNextTargetEpoch - utcTime) % 3600000 / 60000) + ' دقيقة و' + Math.floor(Math.max(0, payload.ramadan.iftarNextTargetEpoch - utcTime) % 60000 / 1000) + ' ثانية'}"
+        },
+        {
+          "type": "SetValue",
+          "componentId": "fastingStatus",
+          "property": "text",
+          "value": "${payload.ramadan.imsakTodayTargetEpoch == null || payload.ramadan.iftarTodayTargetEpoch == null ? 'حالة الصيام غير متاحة' : utcTime < payload.ramadan.imsakTodayTargetEpoch ? 'لم يبدأ الصيام بعد' : utcTime < payload.ramadan.iftarTodayTargetEpoch ? 'وقت الصيام' : 'انتهى صيام اليوم'}"
         }
       ]
     }
