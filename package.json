@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check lambda/index.js && node --check src/timetable.js && node --check src/countdown.js && node --check src/ramadan-service.js && node --check src/reminders.js && node --check src/reminders-api.js"
+    "check": "node --check lambda/index.js && node --check src/timetable.js && node --check src/countdown.js && node --check src/ramadan-service.js && node --check src/ramadan-calendar.js && node --check src/reminders.js && node --check src/reminders-api.js"
   },
   "dependencies": {
     "ask-sdk-core": "^2.14.0"
