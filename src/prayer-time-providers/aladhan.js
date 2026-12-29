@@ -70,21 +70,46 @@ async function fetchAlAdhanRamadanDataset(options = {}) {
   url.searchParams.set('timezonestring', timezone);
   url.searchParams.set('iso8601', 'false');
 
-  const response = await fetchImpl(url.toString(), {
-    method: 'GET',
-    headers: { accept: 'application/json' },
-    signal: options.signal || AbortSignal.timeout(15000)
-  });
-  if (!response || response.ok !== true) {
-    throw new Error('AlAdhan request failed with HTTP status ' + (response && response.status || 'unknown') + '.');
+  async function requestCalendar(requestUrl) {
+    const response = await fetchImpl(requestUrl.toString(), {
+      method: 'GET',
+      headers: { accept: 'application/json' },
+      signal: options.signal || AbortSignal.timeout(15000)
+    });
+    if (!response || response.ok !== true) {
+      throw new Error('AlAdhan request failed with HTTP status ' + (response && response.status || 'unknown') + '.');
+    }
+    return response.json();
   }
 
-  const payload = await response.json();
-  if (!payload || payload.code !== 200 || !Array.isArray(payload.data)) {
-    throw new TypeError('AlAdhan returned an unsuccessful or malformed calendar response.');
+  let payload = await requestCalendar(url);
+  let calendarData;
+  let sourceEndpoint = url.pathname;
+  if (payload && payload.code === 200 && Array.isArray(payload.data)) {
+    calendarData = payload.data;
+  } else {
+    // Some API deployments fail on the annual route while monthly calendars remain available.
+    const monthlyData = [];
+    for (let month = 1; month <= 12; month += 1) {
+      const monthlyUrl = new URL(BASE_URL + '/calendar/' + year + '/' + month);
+      for (const [key, value] of url.searchParams.entries()) {
+        monthlyUrl.searchParams.set(key, value);
+      }
+      const monthlyPayload = await requestCalendar(monthlyUrl);
+      if (!monthlyPayload || monthlyPayload.code !== 200 || !Array.isArray(monthlyPayload.data)) {
+        throw new TypeError(
+          'AlAdhan annual calendar failed (' + (payload && payload.code || 'invalid response') +
+          '). Monthly fallback failed for month ' + month + ' (' +
+          (monthlyPayload && monthlyPayload.code || 'invalid response') + ').'
+        );
+      }
+      monthlyData.push(...monthlyPayload.data);
+    }
+    calendarData = monthlyData;
+    sourceEndpoint = BASE_URL + '/calendar/{year}/{month} (monthly fallback)';
   }
 
-  const days = payload.data
+  const days = calendarData
     .filter((entry) => Number(entry && entry.date && entry.date.hijri &&
       entry.date.hijri.month && entry.date.hijri.month.number) === 9)
     .map((entry) => {
@@ -115,7 +140,7 @@ async function fetchAlAdhanRamadanDataset(options = {}) {
     verification: 'calculated-unverified',
     provider: {
       name: 'AlAdhan',
-      endpoint: url.origin + url.pathname,
+      endpoint: sourceEndpoint.startsWith('http') ? sourceEndpoint : url.origin + sourceEndpoint,
       calculation_method: method,
       latitude,
       longitude,
