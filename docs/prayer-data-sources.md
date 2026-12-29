@@ -56,3 +56,18 @@ Review the coordinates, calculation method, local authority alignment, and all a
 The import runs offline from Alexa request handling. Do not call the provider for every voice intent. Keep a reviewed local copy so normal Alexa responses do not depend on API availability.
 
 The request sends the configured latitude, longitude, year, method, and timezone to AlAdhan. Avoid passing a user's precise device location unless the product explicitly requires it and the user has been informed.
+
+## Comparing API output against a reference
+
+Use `scripts/compare-prayer-datasets.js` to compare two normalized datasets by Gregorian date:
+
+```sh
+node scripts/compare-prayer-datasets.js \
+  --reference data/gabes-2026-ramadan.json \
+  --candidate data/gabes-2026-aladhan-candidate.json \
+  --output reports/gabes-2026-aladhan-comparison.json
+```
+
+The report calculates candidate-minus-reference differences in minutes for Fajr, sunrise, Dhuhr, Asr, Maghrib, and Isha. It includes exact-match counts, signed and absolute mean differences, minimum and maximum differences, and unmatched dates. Dates documented in the reference's `source_conflicts` are kept visible in the detailed rows but excluded from aggregate statistics unless explicitly requested through the library API. The comparison tool does not infer corrections, apply minute offsets, or register the candidate.
+
+Only compare like-for-like locations, time zones, years, and dates. A date mismatch between Hijri month 9 and the supplied printed Ramadan calendar must be reviewed as a calendar-boundary difference, not silently shifted. The supplied Gabes PDF is a local mosque calendar and is not evidence of national government timing.
