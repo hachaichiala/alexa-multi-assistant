@@ -12,7 +12,7 @@ test('keeps the Arabic voice city slot synchronized with the current runtime reg
     .find((type) => type.name === 'SupportedCity').values;
   assert.deepEqual(values, model.interactionModel.languageModel.types
     .find((type) => type.name === 'SupportedCity').values);
-  assert.deepEqual(values, [{ name: { value: 'قابس', synonyms: ['Gabes'] } }]);
+  assert.deepEqual(values, [{ name: { value: 'قابس', synonyms: ['Gabes', 'مدينة قابس'] } }]);
 });
 
 test('adds new approved registry cities and aliases without duplicating years', () => {
@@ -36,7 +36,7 @@ test('adds new approved registry cities and aliases without duplicating years', 
   const values = buildSupportedCityValues(entries);
   assert.deepEqual(values, [
     { name: { value: 'سوسة', synonyms: ['Sousse', 'سوسه', 'Susa'] } },
-    { name: { value: 'قابس', synonyms: ['Gabes'] } }
+    { name: { value: 'قابس', synonyms: ['Gabes', 'مدينة قابس'] } }
   ]);
 });
 
