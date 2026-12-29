@@ -129,3 +129,19 @@ test('applies the confirmed start date to countdowns and pre-Fajr reminders', ()
   assert.equal(reminder.date, '2027-02-09');
   assert.equal(reminder.reminderTime, '05:29');
 });
+
+
+test('advances to the next mapped Ramadan day after iftar on a shifted calendar', () => {
+  const instant = new Date('2027-02-09T17:30:00.000Z');
+  const result = getEventCountdown('iftar', instant, 'Gabes', '2027-02-09');
+  assert.equal(result.date, '2027-02-10');
+  assert.equal(result.time, '18:08');
+  assert.equal(result.remaining.text, '23h 38m');
+});
+
+test('moves the pre-Fajr reminder to the next mapped day after the reminder time', () => {
+  const instant = new Date('2027-02-08T05:30:00.000Z');
+  const result = getUpcomingPreFajr(instant, 'Gabes', '2027-02-09');
+  assert.equal(result.date, '2027-02-10');
+  assert.equal(result.reminderTime, '05:28');
+});
