@@ -237,7 +237,12 @@ const PreFajrReminderIntentHandler = {
       Alexa.getIntentName(handlerInput.requestEnvelope) === 'PreFajrReminderIntent';
   },
   async handle(handlerInput) {
-    await loadUserSettings(handlerInput);
+    const settings = await loadUserSettings(handlerInput);
+    if (!settings.preFajrReminderEnabled) {
+      return handlerInput.responseBuilder
+        .speak('تنبيه الفجر غير مفعل في تفضيلاتك. قل: فعّل تنبيه الفجر، ثم اطلب إعداد التنبيه.')
+        .getResponse();
+    }
     const pending = getUpcomingPreFajr();
     if (!pending) {
       return handlerInput.responseBuilder
