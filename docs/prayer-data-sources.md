@@ -186,3 +186,10 @@ node scripts/prepare-controlled-promotion.js \
 The command checks the candidate dataset, every onboarding check, the timing review and its human approval, the approval's dataset SHA-256 digest, and the existing runtime registry. It blocks rejected onboarding, mismatched metadata, missing evidence, invalid approvals, and duplicate city-year entries.
 
 A successful result is a proposal only. The command does not edit the registry, copy the candidate, or activate runtime data. The proposed `verified-local` entry requires a separate maintainer-reviewed change after inspection of the original local authority evidence.
+
+
+## Runtime integration coverage for new cities
+
+The integration suite `test/city-runtime-integration.test.js` checks the full trust boundary between onboarding and Alexa-facing runtime services. It verifies that only registry-backed cities appear in availability and user settings, registered Gabes data flows through fasting-time and countdown calculations, and a structurally valid new-city candidate stays unavailable to runtime while its status remains `calculated-unverified`.
+
+The suite also exercises failed onboarding for invalid timezones, missing prayer values, and malformed dates, followed by successful revalidation after correcting the timezone. The new-city data used in these tests is a synthetic fixture derived from the existing test dataset. It is not a real Sousse timetable and is never added to the runtime registry.
