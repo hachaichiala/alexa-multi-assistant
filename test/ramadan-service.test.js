@@ -140,7 +140,7 @@ test('advances to the next mapped Ramadan day after iftar on a shifted calendar'
 });
 
 test('moves the pre-Fajr reminder to the next mapped day after the reminder time', () => {
-  const instant = new Date('2027-02-08T05:30:00.000Z');
+  const instant = new Date('2027-02-09T05:30:00.000Z');
   const result = getUpcomingPreFajr(instant, 'Gabes', '2027-02-09');
   assert.equal(result.date, '2027-02-10');
   assert.equal(result.reminderTime, '05:28');
