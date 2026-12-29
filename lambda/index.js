@@ -3,7 +3,7 @@
 const Alexa = require('ask-sdk-core');
 const { DynamoDbPersistenceAdapter } = require('ask-sdk-dynamodb-persistence-adapter');
 const { getAvailableCities } = require('../src/dataset-registry');
-const { normalizeUserSettings, updateUserSettings } = require('../src/user-settings');
+const { findCityRecord, normalizeUserSettings, updateUserSettings } = require('../src/user-settings');
 const { getDay, getEventCountdown, getLocalDate, getUpcomingPreFajr, getTimetableAvailability, getTimeZone } = require('../src/ramadan-service');
 const { buildPreFajrReminder } = require('../src/reminders');
 const { createReminder } = require('../src/reminders-api');
@@ -200,11 +200,7 @@ const SetCityIntentHandler = {
   async handle(handlerInput) {
     const requestedCity = Alexa.getSlotValue(handlerInput.requestEnvelope, 'City');
     const cities = getAvailableCities();
-    const selected = cities.find((entry) =>
-      entry.city.toLowerCase() === String(requestedCity || '').trim().toLowerCase()
-    ) || (String(requestedCity || '').trim() === 'قابس'
-      ? cities.find((entry) => entry.city === 'Gabes')
-      : null);
+    const selected = findCityRecord(requestedCity, cities);
 
     if (!selected) {
       const available = cities.map((entry) => entry.city === 'Gabes' ? 'قابس' : entry.city).join('، ');
