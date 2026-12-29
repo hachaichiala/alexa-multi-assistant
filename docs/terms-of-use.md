@@ -16,7 +16,7 @@ The skill uses the timetable registered for your selected city. If a timetable i
 
 Prayer times are provided for general informational and planning purposes. Local mosque or competent religious authority announcements take precedence. You are responsible for checking the timetable used in your area, especially during Ramadan and around the beginning and end of the month.
 
-The 2027 Gabes timetable is temporary until the publisher replaces it with the supplied local 2027 timetable. Provisional Ramadan and Eid dates are not official announcements.
+The 2027 Gabes timetable is temporary until the publisher replaces it with a verified local 2027 timetable. After the local announcement, you can confirm the first day of Ramadan through the Alexa skill. The skill saves your selected date to your user settings and maps the available timetable rows from that date. Your confirmation records your selection. It does not certify the date as an official announcement or replace guidance from the competent local authority. Provisional Ramadan and Eid dates are not official announcements.
 
 ## Reminders
 
