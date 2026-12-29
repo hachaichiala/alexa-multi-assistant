@@ -47,7 +47,7 @@ test('selects the current pre-Fajr reminder before its scheduled time', () => {
   assert.equal(result.reminderTime, '05:29');
 });
 
-test('selects tomorrow after today's pre-Fajr reminder has passed', () => {
+test("selects tomorrow after today's pre-Fajr reminder has passed", () => {
   const instant = new Date('2026-02-17T04:30:00.000Z');
   const result = getUpcomingPreFajr(instant);
   assert.equal(result.date, '2026-02-18');
