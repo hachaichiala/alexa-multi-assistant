@@ -167,3 +167,22 @@ node scripts/prepare-registry-entry.js \
 The promotion validator revalidates the complete dataset, recomputes its SHA-256 digest, validates the human approval against the review report, and checks the current registry for duplicate city-year records. The proposed entry uses `verified-local` only after a valid human approval identifies the issuing authority. A review status of `REVIEW_REQUIRED` still needs the documented exception rationale.
 
 The command writes a proposal manifest only. It never edits `data/registry.json`, copies or replaces the dataset, or activates runtime data. Existing city-year records are protected from replacement. A maintainer must inspect the evidence and make a separate reviewed change to the registry and dataset file. The current Gabes 2026 record therefore stays unchanged.
+
+
+## End-to-end controlled promotion check
+
+Use the consolidated command after producing the four evidence files:
+
+```sh
+node scripts/prepare-controlled-promotion.js \
+  data/<city-year>-candidate.json \
+  reports/<city-year>-onboarding.json \
+  reports/<city-year>-review.json \
+  approvals/<city-year>-approval.json \
+  data/registry.json \
+  reports/<city-year>-promotion-proposal.json
+```
+
+The command checks the candidate dataset, every onboarding check, the timing review and its human approval, the approval's dataset SHA-256 digest, and the existing runtime registry. It blocks rejected onboarding, mismatched metadata, missing evidence, invalid approvals, and duplicate city-year entries.
+
+A successful result is a proposal only. The command does not edit the registry, copy the candidate, or activate runtime data. The proposed `verified-local` entry requires a separate maintainer-reviewed change after inspection of the original local authority evidence.
