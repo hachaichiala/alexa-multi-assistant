@@ -4,7 +4,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const registry = require('../data/registry.json');
 const ramadanSettings = require('../data/ramadan-calendar-settings.json');
-const manifest = require('../skill-package/skill.json.template');
+const fs = require('node:fs');
+const path = require('node:path');
+const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../skill-package/skill.json.template'), 'utf8'));
 const { validateReleaseReadiness } = require('../src/release-readiness');
 
 test('reports current publication blockers without failing normal builds', () => {
