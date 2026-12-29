@@ -52,6 +52,6 @@ test('keeps reminder preference changes behind explicit Arabic intents', () => {
 });
 
 test('checks the saved reminder preference before requesting a dated reminder', () => {
-  assert.match(source, /if \(!settings\.preFajrReminderEnabled\)/);
+  assert.ok(source.includes('if (!settings.preFajrReminderEnabled)'));
   assert.match(source, /تنبيه الفجر غير مفعل في تفضيلاتك/);
 });
