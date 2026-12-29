@@ -79,7 +79,11 @@ async function fetchAlAdhanRamadanDataset(options = {}) {
     if (!response || response.ok !== true) {
       throw new Error('AlAdhan request failed with HTTP status ' + (response && response.status || 'unknown') + '.');
     }
-    return response.json();
+    try {
+      return await response.json();
+    } catch {
+      return null;
+    }
   }
 
   let payload = await requestCalendar(url);
