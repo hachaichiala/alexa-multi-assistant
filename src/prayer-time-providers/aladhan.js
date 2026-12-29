@@ -136,7 +136,9 @@ async function fetchAlAdhanRamadanDataset(options = {}) {
     country,
     timezone,
     year,
-    source: 'AlAdhan Prayer Times API annual calendar endpoint',
+    source: sourceEndpoint.includes('monthly fallback')
+      ? 'AlAdhan Prayer Times API monthly calendar endpoints (fallback)'
+      : 'AlAdhan Prayer Times API annual calendar endpoint',
     verification: 'calculated-unverified',
     provider: {
       name: 'AlAdhan',
