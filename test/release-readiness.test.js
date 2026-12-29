@@ -23,7 +23,7 @@ test('reports current publication blockers without failing normal builds', () =>
   assert.equal(report.target.year, 2027);
 });
 
-test('passes when target-year data, official dates, and deployment metadata are ready', () => {
+test('passes when verified timetable data, skill date confirmation, and deployment metadata are ready', () => {
   const readyManifest = structuredClone(manifest);
   readyManifest.manifest.apis.custom.endpoint.uri =
     'arn:aws:lambda:eu-west-1:123456789012:function:ramadan-skill';
@@ -33,7 +33,7 @@ test('passes when target-year data, official dates, and deployment metadata are 
     'https://publisher.example.org/terms';
   const readySettings = {
     ...ramadanSettings,
-    status: 'official',
+    status: 'provisional',
     start_date: '2027-02-08',
     eid_date: '2027-03-09'
   };
@@ -48,7 +48,8 @@ test('passes when target-year data, official dates, and deployment metadata are 
   const report = validateReleaseReadiness({
     registry: readyRegistry,
     ramadanSettings: readySettings,
-    manifest: readyManifest
+    manifest: readyManifest,
+    interactionModel
   });
   assert.equal(report.status, 'READY');
   assert.equal(report.blocked, 0);
@@ -84,4 +85,20 @@ test('blocks invalid or reversed Ramadan and Eid dates', () => {
     interactionModel
   });
   assert.ok(report.blockers.includes('ramadan_dates_valid'));
+});
+
+
+test('blocks release when the skill lacks user-facing Ramadan date confirmation', () => {
+  const incompleteModel = structuredClone(interactionModel);
+  incompleteModel.interactionModel.languageModel.intents =
+    incompleteModel.interactionModel.languageModel.intents.filter((intent) =>
+      intent.name !== 'SetRamadanStartDateIntent'
+    );
+  const report = validateReleaseReadiness({
+    registry,
+    ramadanSettings,
+    manifest,
+    interactionModel: incompleteModel
+  });
+  assert.ok(report.blockers.includes('ramadan_date_confirmation_flow'));
 });
