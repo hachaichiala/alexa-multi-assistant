@@ -110,6 +110,31 @@
           ]
         },
         {
+          "name": "SetRamadanStartDateIntent",
+          "slots": [
+            {
+              "name": "StartDate",
+              "type": "AMAZON.DATE"
+            }
+          ],
+          "samples": [
+            "أكد أن أول يوم رمضان هو {StartDate}",
+            "اعتمد بداية رمضان في {StartDate}",
+            "غيّر أول يوم رمضان إلى {StartDate}",
+            "اجعل بداية رمضان يوم {StartDate}"
+          ]
+        },
+        {
+          "name": "RamadanStartDateStatusIntent",
+          "slots": [],
+          "samples": [
+            "ما تاريخ بداية رمضان المعتمد",
+            "ما أول يوم رمضان المسجل",
+            "هل أكدت بداية رمضان",
+            "متى يبدأ رمضان حسب المهارة"
+          ]
+        },
+        {
           "name": "AMAZON.YesIntent",
           "slots": [],
           "samples": []
