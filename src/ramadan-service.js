@@ -1,18 +1,29 @@
 'use strict';
 
-const { getDataset } = require('./dataset-registry');
-const dataset = getDataset({
-  city: process.env.RAMADAN_CITY || 'Gabes',
-  year: process.env.RAMADAN_TIMETABLE_YEAR || 2026
-});
-if (!dataset) {
-  throw new Error('No verified prayer timetable is registered for the selected city and year.');
-}
+const { getDataset, getAvailableCities, getAvailableYears } = require('./dataset-registry');
 const { getFastingTimes } = require('./timetable');
 const { formatCountdown } = require('./countdown');
 const { getRamadanCalendar } = require('./ramadan-calendar');
 
-const TIME_ZONE = dataset.timezone || 'Africa/Tunis';
+const CITY = process.env.RAMADAN_CITY || 'Gabes';
+const cityRecord = getAvailableCities().find((entry) =>
+  entry.city.toLowerCase() === CITY.trim().toLowerCase()
+);
+const TIME_ZONE = cityRecord ? cityRecord.timezone : 'Africa/Tunis';
+const configuredYear = process.env.RAMADAN_TIMETABLE_YEAR
+  ? Number(process.env.RAMADAN_TIMETABLE_YEAR)
+  : null;
+const datasetCache = new Map();
+
+function getDatasetForDate(date) {
+  const year = Number(date.slice(0, 4));
+  if (configuredYear !== null && configuredYear !== year) return null;
+  if (!Number.isInteger(year)) return null;
+  if (!datasetCache.has(year)) {
+    datasetCache.set(year, getDataset({ city: CITY, year }));
+  }
+  return datasetCache.get(year);
+}
 
 function getZonedParts(date = new Date(), timeZone = TIME_ZONE) {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -40,6 +51,8 @@ function getLocalMinutes(date = new Date(), timeZone = TIME_ZONE) {
 
 function getDay(date = new Date()) {
   const localDate = typeof date === 'string' ? date : getLocalDate(date);
+  const dataset = getDatasetForDate(localDate);
+  if (!dataset) return null;
   const day = dataset.days.find((entry) => entry.date === localDate);
   if (!day) return null;
   return Object.freeze({ ...day, ...getFastingTimes(day) });
@@ -47,6 +60,8 @@ function getDay(date = new Date()) {
 
 function getUpcomingPreFajr(date = new Date()) {
   const localDate = typeof date === 'string' ? date : getLocalDate(date);
+  const dataset = getDatasetForDate(localDate);
+  if (!dataset) return null;
   const index = dataset.days.findIndex((entry) => entry.date === localDate);
   if (index < 0) {
     const first = dataset.days[0];
@@ -76,6 +91,8 @@ function getEventCountdown(event, date = new Date()) {
     throw new RangeError('event must be imsak or iftar.');
   }
   const localDate = typeof date === 'string' ? date : getLocalDate(date);
+  const dataset = getDatasetForDate(localDate);
+  if (!dataset) return null;
   const index = dataset.days.findIndex((entry) => entry.date === localDate);
   if (index < 0) return null;
 
@@ -105,4 +122,22 @@ function getEventCountdown(event, date = new Date()) {
   });
 }
 
-module.exports = { TIME_ZONE, getZonedParts, getLocalDate, getLocalMinutes, getDay, getUpcomingPreFajr, getEventCountdown, getRamadanCalendar };
+function getTimetableAvailability() {
+  return Object.freeze({
+    city: CITY,
+    years: getAvailableYears(CITY),
+    timeZone: TIME_ZONE
+  });
+}
+
+module.exports = {
+  TIME_ZONE,
+  getZonedParts,
+  getLocalDate,
+  getLocalMinutes,
+  getDay,
+  getUpcomingPreFajr,
+  getEventCountdown,
+  getRamadanCalendar,
+  getTimetableAvailability
+};
