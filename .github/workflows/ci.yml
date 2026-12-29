@@ -22,3 +22,15 @@ jobs:
         run: npm run check
       - name: Run unit tests
         run: npm test
+      - name: Package Lambda deployment bundle
+        run: |
+          mkdir -p dist
+          zip -qr dist/alexa-ramadan-lambda.zip lambda src data skill-package/apl-documents node_modules package.json
+          unzip -l dist/alexa-ramadan-lambda.zip | grep -E 'lambda/index.js|skill-package/apl-documents/ramadan-home.json|node_modules/ask-sdk-core/package.json'
+      - name: Upload Lambda deployment bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: alexa-ramadan-lambda
+          path: dist/alexa-ramadan-lambda.zip
+          if-no-files-found: error
+          retention-days: 14
