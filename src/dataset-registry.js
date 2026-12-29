@@ -27,6 +27,17 @@ function validateRegistryEntries(entries) {
       throw new TypeError('Dataset registry contains an invalid entry.');
     }
 
+    if (Object.hasOwn(entry, 'arabicName') &&
+        (typeof entry.arabicName !== 'string' || !entry.arabicName.trim())) {
+      throw new TypeError('Dataset registry contains an invalid Arabic city name.');
+    }
+    if (Object.hasOwn(entry, 'aliases') &&
+        (!Array.isArray(entry.aliases) || entry.aliases.some((alias) =>
+          typeof alias !== 'string' || !alias.trim()
+        ))) {
+      throw new TypeError('Dataset registry contains invalid city aliases.');
+    }
+
     if (ids.has(entry.id)) throw new TypeError('Dataset registry contains a duplicate id.');
     ids.add(entry.id);
 
