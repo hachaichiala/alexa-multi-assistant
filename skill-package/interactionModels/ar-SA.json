@@ -1,0 +1,88 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "مساعد رمضان",
+      "intents": [
+        {
+          "name": "ImsakIntent",
+          "slots": [],
+          "samples": [
+            "متى الإمساك",
+            "متى موعد الإمساك",
+            "ما وقت الإمساك اليوم",
+            "وقت السحور"
+          ]
+        },
+        {
+          "name": "IftarIntent",
+          "slots": [],
+          "samples": [
+            "متى الإفطار",
+            "متى موعد الإفطار",
+            "ما وقت المغرب اليوم",
+            "وقت الفطور"
+          ]
+        },
+        {
+          "name": "CountdownIntent",
+          "slots": [
+            {
+              "name": "Event",
+              "type": "EventType"
+            }
+          ],
+          "samples": [
+            "كم بقي على {Event}",
+            "كم الوقت المتبقي على {Event}",
+            "متى يحين {Event}"
+          ]
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "slots": [],
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "slots": [],
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "slots": [],
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "slots": [],
+          "samples": []
+        }
+      ],
+      "types": [
+        {
+          "name": "EventType",
+          "values": [
+            {
+              "name": {
+                "value": "الإمساك",
+                "synonyms": [
+                  "الفجر",
+                  "السحور"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "الإفطار",
+                "synonyms": [
+                  "المغرب",
+                  "الفطور"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
