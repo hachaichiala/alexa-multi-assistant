@@ -61,6 +61,7 @@ test('serves the approved 2026 reference as the 2027 Ramadan timetable', () => {
   assert.equal(day.imsak, '05:39');
   assert.equal(day.preFajrReminder, '05:29');
   assert.equal(day.iftar, '18:07');
+  assert.equal(getDatasetForDate('2027-02-08', 'Gabes').days.length, 29);
   assert.equal(getDay('2027-03-08').fajr, '05:04');
   assert.equal(getDay('2027-03-09'), null);
   assert.equal(getEventCountdown('iftar', '2027-02-08').time, '18:07');
