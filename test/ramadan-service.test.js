@@ -32,7 +32,7 @@ test('calculates iftar countdown using Tunisia local time', () => {
   assert.equal(result.remaining.text, '1h 07m');
 });
 
-test('switches to the next published day after today's iftar', () => {
+test("switches to the next published day after today's iftar", () => {
   const instant = new Date('2026-02-17T18:00:00.000Z');
   const result = getEventCountdown('iftar', instant);
   assert.equal(result.date, '2026-02-18');
