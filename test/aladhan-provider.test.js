@@ -89,6 +89,39 @@ test('falls back to monthly calendars when the annual endpoint returns an API er
   assert.match(result.provider.endpoint, /monthly fallback/);
 });
 
+
+test('falls back to monthly calendars when the annual response is invalid JSON', async () => {
+  const startDate = new Date('2027-02-08T00:00:00.000Z');
+  const days = Array.from({ length: 29 }, (_, index) => {
+    const date = new Date(startDate.getTime() + index * 86400000);
+    const dd = String(date.getUTCDate()).padStart(2, '0');
+    const mm = String(date.getUTCMonth() + 1).padStart(2, '0');
+    return apiDay(dd + '-' + mm + '-2027', index + 1);
+  });
+  const calls = [];
+  const result = await fetchAlAdhanRamadanDataset({
+    city: 'Gabes', country: 'TN', timezone: 'Africa/Tunis',
+    year: 2027, latitude: 33.88, longitude: 10.10,
+    fetchImpl: async (value) => {
+      const url = new URL(value);
+      calls.push(url.pathname);
+      if (url.pathname === '/v1/calendar/2027') {
+        return { ok: true, status: 200, json: async () => { throw new SyntaxError('Invalid JSON'); } };
+      }
+      const month = Number(url.pathname.split('/').at(-1));
+      const monthDays = days.filter((day) =>
+        Number(day.date.gregorian.date.slice(3, 5)) === month
+      );
+      return { ok: true, status: 200, json: async () => ({ code: 200, data: monthDays }) };
+    }
+  });
+
+  assert.equal(calls.length, 13);
+  assert.equal(result.days.length, 29);
+  assert.match(result.source, /monthly calendar endpoints/);
+  assert.match(result.provider.endpoint, /monthly fallback/);
+});
+
 test('rejects non-success HTTP statuses', async () => {
   await assert.rejects(fetchAlAdhanRamadanDataset({
     city: 'Gabes', country: 'TN', timezone: 'Africa/Tunis',
