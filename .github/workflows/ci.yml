@@ -20,6 +20,8 @@ jobs:
         run: npm install
       - name: Check JavaScript syntax
         run: npm run check
+      - name: Verify Alexa city slot matches the trusted registry
+        run: npm run check:city-slot
       - name: Run unit tests
         run: npm test
       - name: Validate reference timetable data
