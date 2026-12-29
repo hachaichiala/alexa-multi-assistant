@@ -71,3 +71,12 @@ node scripts/compare-prayer-datasets.js \
 The report calculates candidate-minus-reference differences in minutes for Fajr, sunrise, Dhuhr, Asr, Maghrib, and Isha. It includes exact-match counts, signed and absolute mean differences, minimum and maximum differences, and unmatched dates. Dates documented in the reference's `source_conflicts` are kept visible in the detailed rows but excluded from aggregate statistics unless explicitly requested through the library API. The comparison tool does not infer corrections, apply minute offsets, or register the candidate.
 
 Only compare like-for-like locations, time zones, years, and dates. A date mismatch between Hijri month 9 and the supplied printed Ramadan calendar must be reviewed as a calendar-boundary difference, not silently shifted. The supplied Gabes PDF is a local mosque calendar and is not evidence of national government timing.
+
+
+## Run the reproducible GitHub comparison
+
+The manual workflow `.github/workflows/compare-aladhan.yml` fetches a fresh AlAdhan annual calendar for Gabes, validates it, compares it with the matching local reference file, and uploads both JSON files as a 30-day artifact. It does not commit the candidate, change the dataset registry, or alter Alexa runtime data.
+
+Run it from GitHub Actions using **Compare AlAdhan prayer data** and keep the default settings for the 2026 reference comparison. The workflow expects a matching file named `data/gabes-YYYY-ramadan.json`; years without a local reference are not comparable through this workflow. Use verified coordinates before treating the result as meaningful.
+
+Review the artifact's candidate metadata and comparison report. The candidate remains `calculated-unverified`. A successful workflow proves only that the API data was fetched and structurally compared, not that the times are approved for local religious use.
