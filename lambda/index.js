@@ -44,6 +44,13 @@ function countdownLabel(event, city) {
   return 'باقي ' + hours + ' ساعة و' + minutes + ' دقيقة';
 }
 
+function countdownTargetEpoch(event, now, city) {
+  const result = getEventCountdown(event, now, city);
+  if (!result) return null;
+  const remainingMinutes = result.remaining.hours * 60 + result.remaining.minutes;
+  return now.getTime() + remainingMinutes * 60000 - now.getSeconds() * 1000 - now.getMilliseconds();
+}
+
 function addRamadanDisplay(handlerInput, responseBuilder, day, status, city = 'Gabes') {
   const interfaces = Alexa.getSupportedInterfaces(handlerInput.requestEnvelope);
   if (!interfaces['Alexa.Presentation.APL']) return responseBuilder;
@@ -60,6 +67,8 @@ function addRamadanDisplay(handlerInput, responseBuilder, day, status, city = 'G
           iftar: day ? day.iftar : '--:--',
           imsakCountdown: countdownLabel('imsak', city),
           iftarCountdown: countdownLabel('iftar', city),
+          imsakTargetEpoch: countdownTargetEpoch('imsak', new Date(), city),
+          iftarTargetEpoch: countdownTargetEpoch('iftar', new Date(), city),
           prayerTimes: day && day.sunrise && day.dhuhr && day.asr && day.isha
             ? 'الفجر ' + day.fajr + '  |  الشروق ' + day.sunrise + '  |  الظهر ' + day.dhuhr +
               '  |  العصر ' + day.asr + '  |  المغرب ' + day.maghrib + '  |  العشاء ' + day.isha
