@@ -58,6 +58,24 @@
           ]
         },
         {
+          "name": "EnableReminderPreferenceIntent",
+          "slots": [],
+          "samples": [
+            "فعّل تنبيه الفجر",
+            "أريد تفعيل تنبيه الفجر",
+            "احفظ تفضيلي لتنبيه الفجر"
+          ]
+        },
+        {
+          "name": "DisableReminderPreferenceIntent",
+          "slots": [],
+          "samples": [
+            "أوقف تنبيه الفجر",
+            "عطل تنبيه الفجر",
+            "لا أريد تنبيه الفجر بعد الآن"
+          ]
+        },
+        {
           "name": "PreFajrReminderIntent",
           "slots": [],
           "samples": [
