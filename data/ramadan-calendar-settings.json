@@ -3,14 +3,15 @@
   "country": "TN",
   "timezone": "Africa/Tunis",
   "ramadan_year": 2027,
-  "start_date": "2027-02-02",
+  "start_date": "2027-02-08",
   "eid_date": "2027-03-09",
   "status": "provisional",
-  "source": "User-provided provisional dates, pending official announcement",
+  "source": "User-confirmed provisional dates, pending official announcement",
   "last_updated": "2026-12-29",
   "notes": [
-    "The entered start date 2027-02-02 falls on Tuesday, not Monday.",
-    "The entered start and Eid dates are 35 days apart. Confirm both dates before treating them as final.",
+    "The provisional first day is Monday 2027-02-08.",
+    "The provisional Eid al-Fitr date is Tuesday 2027-03-09.",
+    "The dates are 29 days apart, corresponding to a 29-day Ramadan followed by Eid.",
     "This file stores date announcements only. It does not provide verified 2027 daily prayer times."
   ]
 }
