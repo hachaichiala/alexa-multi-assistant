@@ -128,3 +128,24 @@ The review report applies default screening thresholds in minutes: Fajr 2, sunri
 The report also flags unmatched Gregorian dates and missing prayer values. A source-conflict date stays visible as an excluded informational finding and does not contribute timing-difference flags. If no dates overlap, the report status is FAIL. Otherwise, unresolved coverage or timing findings produce REVIEW_REQUIRED. PASS means only that the supplied comparison has no findings under this screening policy.
 
 The report never changes prayer times, never changes candidate verification, and never promotes a dataset into the runtime registry. Human review against the issuing local authority remains mandatory before approval. The GitHub comparison workflow uploads this review JSON with the candidate and comparison evidence.
+
+
+## Human approval record and dataset integrity
+
+A structurally valid onboarding report or a timing review marked PASS does not itself approve a timetable. Record a separate human decision in an approval JSON file. The record must identify the reviewer, issuing local authority, review timestamp, rationale, and at least one evidence reference. It must also repeat the dataset city, country, year, and timezone.
+
+Bind the approval to the exact dataset content using its SHA-256 digest. Generate the digest from the parsed dataset object with the exported `sha256Dataset` helper, then include the resulting 64-character hexadecimal value as `dataset_sha256`. Any change to the dataset invalidates the approval record.
+
+Validate the record with:
+
+```sh
+node scripts/validate-human-approval.js \
+  data/<city-year>-candidate.json \
+  reports/<city-year>-review.json \
+  approvals/<city-year>-approval.json \
+  reports/<city-year>-approval-validation.json
+```
+
+An approval for a `REVIEW_REQUIRED` report also needs an explicit `exception_rationale` of at least 30 characters. A `FAIL` report cannot be approved. Rejections are recorded as human decisions too.
+
+A successful validation means the record is complete and matches the exact dataset and review report. It does not change the dataset verification status, write to `data/registry.json`, or activate the dataset. Registry promotion remains a separate controlled change after human review.
