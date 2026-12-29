@@ -18,6 +18,9 @@ function prepareLocalTimetableReplacement(datasetInput, registryInput, options =
   if (!ALLOWED_STATUSES.has(status)) {
     throw new TypeError('status must be verified-local or transcribed-with-source-conflict.');
   }
+  if (status === 'verified-local' && Array.isArray(datasetInput.source_conflicts) && datasetInput.source_conflicts.length) {
+    throw new TypeError('A dataset with documented source conflicts cannot be marked verified-local.');
+  }
 
   const matches = registryInput.datasets.filter((entry) =>
     entry.city === datasetInput.city && entry.year === datasetInput.year
