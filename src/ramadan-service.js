@@ -40,7 +40,14 @@ function getDay(date = new Date()) {
 function getUpcomingPreFajr(date = new Date()) {
   const localDate = typeof date === 'string' ? date : getLocalDate(date);
   const index = dataset.days.findIndex((entry) => entry.date === localDate);
-  if (index < 0) return null;
+  if (index < 0) {
+    const first = dataset.days[0];
+    if (first && localDate < first.date) {
+      const firstTimes = getFastingTimes(first);
+      return Object.freeze({ date: first.date, fajr: first.fajr, reminderTime: firstTimes.preFajrReminder });
+    }
+    return null;
+  }
 
   const current = dataset.days[index];
   const currentTimes = getFastingTimes(current);
