@@ -3,7 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  TIME_ZONE, getLocalDate, getLocalMinutes, getDay, getUpcomingPreFajr, getEventCountdown
+  TIME_ZONE, getLocalDate, getLocalMinutes, getDay, getUpcomingPreFajr, getEventCountdown,
+  getTimetableAvailability
 } = require('../src/ramadan-service');
 
 test('uses the Tunisia time zone for local date and time', () => {
@@ -52,4 +53,18 @@ test("selects tomorrow after today's pre-Fajr reminder has passed", () => {
   const result = getUpcomingPreFajr(instant);
   assert.equal(result.date, '2026-02-18');
   assert.equal(result.reminderTime, '05:28');
+});
+
+test('does not reuse the 2026 timetable for dates in 2027', () => {
+  assert.equal(getDay('2027-02-08'), null);
+  assert.equal(getEventCountdown('iftar', '2027-02-08'), null);
+  assert.equal(getUpcomingPreFajr('2027-02-07'), null);
+});
+
+test('exposes only city and years backed by registered timetable data', () => {
+  assert.deepEqual(getTimetableAvailability(), {
+    city: 'Gabes',
+    years: [2026],
+    timeZone: 'Africa/Tunis'
+  });
 });
