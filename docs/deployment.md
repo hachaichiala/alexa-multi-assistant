@@ -118,3 +118,21 @@ npm run validate:reference-data
 Use `transcribed-with-source-conflict` when the uploaded source contains an unresolved discrepancy. A dataset with documented conflicts cannot be marked `verified-local`.
 
 This workflow checks file integrity, metadata, dates, prayer-time order, and fasting rules. It does not compare the 2026 and 2027 timetables, calculate annual time differences, or apply offsets. The 2027 file replaces the temporary mapped file directly.
+
+
+## Provision Lambda and DynamoDB with AWS SAM
+
+The repository includes `template.json` for repeatable AWS provisioning. It creates the Node.js 22 Lambda function, the DynamoDB user settings table, the minimum table permissions required by the skill, and an invocation permission restricted to the supplied Alexa skill ID.
+
+Install and configure the AWS SAM CLI and AWS credentials, then run:
+
+```sh
+sam build --template-file template.json
+sam deploy --guided --template-file .aws-sam/build/template.yaml --capabilities CAPABILITY_IAM --parameter-overrides AlexaSkillId=amzn1.ask.skill.YOUR-SKILL-ID
+```
+
+During the guided deployment, select the AWS region for the Alexa skill endpoint and save the deployment configuration when prompted. After deployment, copy the stack output `LambdaFunctionArn` into the Alexa Developer Console custom endpoint. The `UserSettingsTableName` output confirms the provisioned DynamoDB table.
+
+The template grants the Lambda function only `dynamodb:GetItem`, `dynamodb:PutItem`, and `dynamodb:UpdateItem` on the created table. The Alexa invocation permission is scoped to the supplied skill ID. Review the stack changes before approval.
+
+The SAM template provisions infrastructure only. It does not publish the Alexa skill, provide the privacy policy or terms pages, verify the 2027 prayer timetable, or confirm Ramadan and Eid dates. The release-readiness report must still show `READY` before publication.
