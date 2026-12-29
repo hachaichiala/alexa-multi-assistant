@@ -149,3 +149,21 @@ node scripts/validate-human-approval.js \
 An approval for a `REVIEW_REQUIRED` report also needs an explicit `exception_rationale` of at least 30 characters. A `FAIL` report cannot be approved. Rejections are recorded as human decisions too.
 
 A successful validation means the record is complete and matches the exact dataset and review report. It does not change the dataset verification status, write to `data/registry.json`, or activate the dataset. Registry promotion remains a separate controlled change after human review.
+
+
+## Controlled registry promotion proposal
+
+After a candidate passes onboarding, comparison review, and a dataset-bound human approval, prepare a registry-entry proposal:
+
+```sh
+node scripts/prepare-registry-entry.js \
+  data/<city-year>-candidate.json \
+  reports/<city-year>-review.json \
+  approvals/<city-year>-approval.json \
+  data/registry.json \
+  reports/<city-year>-registry-proposal.json
+```
+
+The promotion validator revalidates the complete dataset, recomputes its SHA-256 digest, validates the human approval against the review report, and checks the current registry for duplicate city-year records. The proposed entry uses `verified-local` only after a valid human approval identifies the issuing authority. A review status of `REVIEW_REQUIRED` still needs the documented exception rationale.
+
+The command writes a proposal manifest only. It never edits `data/registry.json`, copies or replaces the dataset, or activates runtime data. Existing city-year records are protected from replacement. A maintainer must inspect the evidence and make a separate reviewed change to the registry and dataset file. The current Gabes 2026 record therefore stays unchanged.
