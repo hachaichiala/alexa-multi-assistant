@@ -34,13 +34,12 @@ function usage() {
   ].join('\n');
 }
 
-function main(args = process.argv.slice(2), now = new Date()) {
+function main(args = process.argv.slice(2), now = new Date(), root = path.resolve(__dirname, '..')) {
   const options = parseArgs(args);
   if (options.help) {
     process.stdout.write(usage() + '\n');
     return;
   }
-  const root = path.resolve(__dirname, '..');
   const settingsPath = path.join(root, 'data/ramadan-calendar-settings.json');
   const current = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
   const updated = buildUpdatedCalendarSettings(current, {
@@ -60,6 +59,7 @@ function main(args = process.argv.slice(2), now = new Date()) {
     process.stdout.write('Validated preview only. Add --apply to write the settings file.\n');
   }
   process.stdout.write(output);
+  return updated;
 }
 
 if (require.main === module) {
