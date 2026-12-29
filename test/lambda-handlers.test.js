@@ -21,6 +21,7 @@ test('registers every custom and confirmation intent handler', () => {
     'EnableReminderPreferenceIntentHandler',
     'DisableReminderPreferenceIntentHandler',
     'PreFajrReminderIntentHandler',
+    'PreFajrReminderStatusIntentHandler',
     'YesIntentHandler',
     'NoIntentHandler',
     'HelpIntentHandler',
@@ -49,6 +50,13 @@ test('keeps reminder preference changes behind explicit Arabic intents', () => {
   assert.match(source, /DisableReminderPreferenceIntent/);
   assert.match(source, /preFajrReminderEnabled: true/);
   assert.match(source, /preFajrReminderEnabled: false/);
+});
+
+test('reports the last successfully created pre-Fajr reminder without claiming current Alexa status', () => {
+  assert.match(source, /PreFajrReminderStatusIntent/);
+  assert.match(source, /const record = await loadReminderRecord\(handlerInput\)/);
+  assert.match(source, /آخر تنبيه فجر أنشأته المهارة كان ليوم/);
+  assert.match(source, /لم تسجل المهارة أي تنبيه فجر تم إنشاؤه بنجاح حتى الآن/);
 });
 
 test('prevents repeated confirmed pre-Fajr reminders for the same date and time', () => {
