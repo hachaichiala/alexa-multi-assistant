@@ -322,7 +322,7 @@ const SetRamadanStartDateIntentHandler = {
     if (!startDate) {
       return handlerInput.responseBuilder
         .speak('ما تاريخ أول يوم من رمضان حسب الإعلان المحلي؟')
-        .reprompt('اذكر تاريخ أول يوم من رمضان كاملاً.')
+        .reprompt('قل: أول يوم رمضان هو، ثم اذكر التاريخ كاملاً.')
         .getResponse();
     }
     try {
