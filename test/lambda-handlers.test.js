@@ -52,6 +52,10 @@ test('keeps reminder preference changes behind explicit Arabic intents', () => {
   assert.match(source, /preFajrReminderEnabled: false/);
 });
 
+test('help response mentions the pre-Fajr reminder status question', () => {
+  assert.match(source, /الوقت المتبقي لهما، ويمكنك السؤال عن آخر تنبيه للفجر/);
+});
+
 test('reports the last successfully created pre-Fajr reminder without claiming current Alexa status', () => {
   assert.match(source, /PreFajrReminderStatusIntent/);
   assert.match(source, /const record = await loadReminderRecord\(handlerInput\)/);
