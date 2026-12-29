@@ -30,7 +30,7 @@ Do not add prayer times as environment variables. The Gabes 2026 timetable and a
 5. Give the Lambda execution role permission to read and write items in this table (`dynamodb:GetItem`, `dynamodb:PutItem`, and `dynamodb:UpdateItem`) and keep CloudWatch Logs permissions.
 6. Keep the table in the same region used by the Lambda execution role.
 
-The skill stores each Alexa user's selected registered city, its registry-defined timezone, and the pre-Fajr reminder preference. The default reminder preference is off. Enabling the preference does not create reminders automatically. Each dated reminder still requires the Alexa global permission and the user's explicit confirmation.
+The skill stores each Alexa user's selected registered city, its registry-defined timezone, the pre-Fajr reminder preference, and any Ramadan start date confirmed through the skill. The confirmation date, time, and source are retained with the user's settings. The default reminder preference is off. Enabling the preference does not create reminders automatically. Each dated reminder still requires the Alexa global permission and the user's explicit confirmation.
 
 ## 4. Configure the Alexa skill
 
@@ -55,7 +55,7 @@ The Echo Show countdown uses APL tick events and the device's UTC clock. Updates
 
 ## Important release limits
 
-- The temporary Gabes 2027 timetable is mapped from the 2026 reference for interim operation only. It is not verified local 2027 data. Ramadan and Eid dates remain provisional until an official announcement.
+- The temporary Gabes 2027 timetable is mapped from the 2026 reference for interim operation only. It is not verified local 2027 data. The user confirms the Ramadan first-day date through the Alexa skill after the local announcement. This confirmation is saved per Alexa user and shifts the timetable by Ramadan-day order.
 - The calendar source has a one-minute discrepancy for 1 March 2026. The March-page values are selected and the discrepancy is documented in the data file.
 - The interaction model uses `ar-SA`. Do not claim a Tunisia-specific Alexa locale unless Amazon lists and supports one for the target marketplace.
 - Replace the privacy policy and terms URLs with real public pages controlled by the publisher. Do not submit the placeholders.
@@ -77,9 +77,9 @@ Commit the generated `skill-package/interactionModels/ar-SA.json` with the regis
 
 ## Production release gate
 
-A successful CI build does not mean the skill is ready for publication. Review the `release-readiness` artifact from the latest build. The report must show `READY` before submitting the skill. A `BLOCKED` report identifies missing verified prayer data, unconfirmed Ramadan dates, deployment ARN, or public policy URLs.
+A successful CI build does not mean the skill is ready for publication. Review the `release-readiness` artifact from the latest build. The report must show `READY` before submitting the skill. A `BLOCKED` report identifies missing verified prayer data, missing Alexa date-confirmation intents, deployment ARN, or public policy URLs.
 
-For the current 2027 target, provisional Ramadan and Eid dates and the absence of a verified local Gabes 2027 timetable block production publication. The temporary mapped dataset supports interim operation only and does not pass the verified-data release check. An unverified API candidate also cannot pass this check.
+For the current 2027 target, the absence of a verified local Gabes 2027 timetable blocks production publication. The provisional first-day date is confirmed by each user through the Alexa skill. The temporary mapped dataset supports interim operation only and does not pass the verified-data release check. An unverified API candidate also cannot pass this check.
 
 
 ## Prepare future city data
@@ -89,9 +89,13 @@ Use GitHub Actions, workflow `Prepare AlAdhan city candidate`, to fetch an API c
 The artifact is review material only. Compare it with an authoritative local timetable, complete the human approval process, and prepare a separate registry proposal before any runtime activation.
 
 
-## Update Ramadan and Eid dates after the official announcement
+## Confirm the Ramadan first day through Alexa
 
-Use the calendar update command after the dates are announced. The command validates both Gregorian dates, checks that Eid falls 29 or 30 days after the first day, and requires an explicit status and source.
+After the local announcement, the user confirms the first day directly through the skill. The skill asks for a date, validates that a registered timetable exists for the selected city and year, then asks the user to confirm. On confirmation, it saves the date, timestamp, and confirmation source in the user's DynamoDB settings. The timetable rows are then mapped by Ramadan-day order from the confirmed first day. The user can ask: “ما تاريخ بداية رمضان المعتمد؟” to review the saved date.
+
+This is the normal user workflow. It does not require a code change, environment-variable update, or Lambda redeployment.
+
+For maintainer-only correction of the shared provisional calendar file, the calendar update command remains available. Do not use this command as a substitute for the user's in-skill confirmation.
 
 Preview without changing the file:
 
@@ -148,7 +152,7 @@ During the guided deployment, select the AWS region for the Alexa skill endpoint
 
 The template grants the Lambda function only `dynamodb:GetItem`, `dynamodb:PutItem`, and `dynamodb:UpdateItem` on the created table. The Alexa invocation permission is scoped to the supplied skill ID. Review the stack changes before approval.
 
-The SAM template provisions infrastructure only. It does not publish the Alexa skill, provide the privacy policy or terms pages, verify the 2027 prayer timetable, or confirm Ramadan and Eid dates. The release-readiness report must still show `READY` before publication.
+The SAM template provisions infrastructure only. It does not publish the Alexa skill, provide the privacy policy or terms pages, or verify the 2027 prayer timetable. The user confirms the Ramadan first day through the skill after the announcement. The release-readiness report must still show `READY` before publication.
 
 
 ## Publish the privacy policy and terms pages
