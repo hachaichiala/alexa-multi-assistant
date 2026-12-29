@@ -11,18 +11,33 @@ An Arabic-first Alexa skill for Ramadan prayer and fasting times, starting in Ga
 - Arabic is the first language. French and English support are planned.
 - Echo Show support uses Alexa Presentation Language (APL), alongside voice interaction.
 
+## Current implementation
+
+- Reads the supplied Gabes 2026 Ramadan timetable.
+- Uses the Africa/Tunis time zone for date and countdown calculations.
+- Answers Alexa intents for imsak, iftar, and countdown requests.
+- Provides an Arabic interaction model in `skill-package/interactionModels/ar-SA.json`.
+- Renders an Echo Show screen from `skill-package/apl-documents/ramadan-home.json`.
+- Builds the exact pre-Fajr reminder payload, ten minutes before Fajr, in `src/reminders.js`.
+- Includes unit tests for timetable behavior, countdowns, Arabic interaction model, APL bindings, and reminder payload timing.
+
+## Reminder permission requirements
+
+Alexa requires the skill to request the global Reminders read/write permission and obtain explicit customer consent for each reminder. The reminder payload builder is implemented, but the live Reminders API call and consent dialogue are not yet enabled. The Fajr timetable changes daily, so a fixed-time daily recurring reminder would not match the published timetable. The skill must schedule the specific day's reminder only after the customer approves its exact time.
+
 ## Data integrity
 
-The supplied 2026 Gabes prayer calendar is the reference source. Daily Fajr and Maghrib values must be transcribed and checked against the PDF before use in production. Unverified values must never be presented as confirmed timetable data.
+The supplied 2026 Gabes prayer calendar is the reference source. The duplicate 2026-03-01 entries differ by one minute for Fajr and Maghrib. The March-page values are currently selected and the conflict remains recorded in the data file. Verify all timetable values against the source PDF before production use.
 
 ## Planned stack
 
 - Node.js 20+
 - Alexa Skills Kit SDK
 - Alexa Presentation Language (APL)
+- Alexa Reminders API
 - AWS Lambda
 - Node.js built-in test runner
 
-## Development status
+## Deployment status
 
-Initial application structure and unit tests are being added. Verified timetable transcription, Alexa skill handlers, APL screens, and deployment configuration are still pending.
+The repository contains the initial skill handlers and presentation assets. AWS Lambda deployment, Alexa Developer Console configuration, live reminder permission flow, and physical Echo Show testing remain outstanding.
