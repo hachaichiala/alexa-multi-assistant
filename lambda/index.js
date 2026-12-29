@@ -22,6 +22,10 @@ function addRamadanDisplay(handlerInput, responseBuilder, day, status) {
           date: getLocalDate(),
           imsak: day ? day.imsak : '--:--',
           iftar: day ? day.iftar : '--:--',
+          prayerTimes: day && day.sunrise && day.dhuhr && day.asr && day.isha
+            ? 'الفجر ' + day.fajr + '  |  الشروق ' + day.sunrise + '  |  الظهر ' + day.dhuhr +
+              '  |  العصر ' + day.asr + '  |  المغرب ' + day.maghrib + '  |  العشاء ' + day.isha
+            : 'مواقيت الصلاة الكاملة غير متوفرة لهذا التاريخ',
           status: status || 'رمضان كريم'
         }
       }
