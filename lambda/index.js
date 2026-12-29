@@ -320,7 +320,7 @@ const SetRamadanStartDateIntentHandler = {
     const settings = await loadUserSettings(handlerInput);
     const startDate = Alexa.getSlotValue(handlerInput.requestEnvelope, 'StartDate');
     try {
-      const validated = validateRamadanStartDate(startDate, settings.city, getDatasetForDate);
+      const validated = validateRamadanStartDate(startDate, settings.city, getDatasetForDate, getRamadanCalendar().year);
       const attributes = handlerInput.attributesManager.getSessionAttributes();
       attributes.pendingRamadanStartDate = {
         startDate: validated.startDate,
