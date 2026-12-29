@@ -68,3 +68,7 @@ The supplied 2026 Gabes prayer calendar is the reference source. The duplicate 2
 ### Available city and year selection
 
 The registry exposes `getAvailableCities()` and `getAvailableYears(city)` for application and Alexa setup flows. Only registered city/year pairs are selectable. Unknown pairs return no dataset and are never substituted with another city's or year's prayer times. Registry entries are checked for unique identifiers, unique city/year pairs, valid IANA time zones, and safe JSON filenames confined to `data/`.
+
+## Validating a new Ramadan timetable
+
+Run `npm run validate:reference-data` to validate the included reference file. To inspect another candidate file, run `node scripts/validate-dataset.js path/to/candidate.json`. The validator checks source metadata, country code, IANA time zone, fasting rules, 29 or 30 consecutive Gregorian dates, all six prayer times, chronological order, and optional sequential Hijri day numbers. Documented source conflicts produce a review warning and do not count as independently verified data. Validation does not add a dataset to the registry. A human must verify its source and register the file separately.
