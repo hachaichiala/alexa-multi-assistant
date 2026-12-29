@@ -75,3 +75,14 @@ test('resolves Alexa city slot values through canonical names and registry alias
   assert.match(source, /findCityRecord\(requestedCity, cities\)/);
   assert.match(source, /record\.arabicName \|\| record\.city/);
 });
+
+
+test('provides separate Imsak and Iftar countdown values to the APL dashboard', () => {
+  assert.match(source, /function countdownLabel/);
+  assert.match(source, /imsakCountdown: countdownLabel/);
+  assert.match(source, /iftarCountdown: countdownLabel/);
+  const apl = require('../skill-package/apl-documents/ramadan-home.json');
+  const serialized = JSON.stringify(apl);
+  assert.match(serialized, /payload\\.ramadan\\.imsakCountdown/);
+  assert.match(serialized, /payload\\.ramadan\\.iftarCountdown/);
+});
