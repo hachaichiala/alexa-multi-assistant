@@ -90,4 +90,4 @@ function getEventCountdown(event, date = new Date()) {
   });
 }
 
-module.exports = { TIME_ZONE, getZonedParts, getLocalDate, getLocalMinutes, getDay, getEventCountdown };
+module.exports = { TIME_ZONE, getZonedParts, getLocalDate, getLocalMinutes, getDay, getUpcomingPreFajr, getEventCountdown };
