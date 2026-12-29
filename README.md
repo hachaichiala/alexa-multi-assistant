@@ -21,6 +21,7 @@ An Arabic-first Alexa skill for Ramadan prayer and fasting times, starting in Ga
 - Builds the exact pre-Fajr reminder payload, ten minutes before Fajr, in `src/reminders.js`.
 - Provides a regional Alexa Reminders API client in `src/reminders-api.js`, guarded by global permission and per-reminder customer confirmation.
 - Adds Arabic voice intents to request a pre-Fajr reminder, state its exact date and time, and schedule only after the customer says yes.
+- Includes `skill-package/skill.json.template` with the APL interface and reminder permission configured as a deployment template.
 - Includes unit tests for timetable behavior, countdowns, Arabic interaction model, APL bindings, and reminder payload timing.
 
 ## Reminder permission requirements
