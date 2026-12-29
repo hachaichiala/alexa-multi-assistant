@@ -51,6 +51,41 @@ function countdownTargetEpoch(event, now, city) {
   return now.getTime() + remainingMinutes * 60000 - now.getSeconds() * 1000 - now.getMilliseconds();
 }
 
+function localDateTimeToEpoch(date, time, city) {
+  const [year, month, day] = date.split('-').map(Number);
+  const [hour, minute] = time.split(':').map(Number);
+  const targetUtc = Date.UTC(year, month - 1, day, hour, minute, 0);
+  const timeZone = getTimeZone(city);
+  let epoch = targetUtc;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+      timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    }).formatToParts(new Date(epoch))
+      .filter((part) => part.type !== 'literal')
+      .map((part) => [part.type, part.value]));
+    const representedUtc = Date.UTC(
+      Number(parts.year), Number(parts.month) - 1, Number(parts.day),
+      Number(parts.hour), Number(parts.minute), Number(parts.second)
+    );
+    const correction = targetUtc - representedUtc;
+    epoch += correction;
+    if (correction === 0) break;
+  }
+  return epoch;
+}
+
+function nextCountdownTargetEpoch(event, now, city) {
+  const current = getEventCountdown(event, now, city);
+  if (!current) return null;
+  const nextDate = new Date(current.date + 'T00:00:00.000Z');
+  nextDate.setUTCDate(nextDate.getUTCDate() + 1);
+  const date = nextDate.toISOString().slice(0, 10);
+  const nextDay = getDay(date, city);
+  if (!nextDay || !nextDay[event]) return null;
+  return localDateTimeToEpoch(date, nextDay[event], city);
+}
+
 function addRamadanDisplay(handlerInput, responseBuilder, day, status, city = 'Gabes') {
   const interfaces = Alexa.getSupportedInterfaces(handlerInput.requestEnvelope);
   if (!interfaces['Alexa.Presentation.APL']) return responseBuilder;
@@ -68,7 +103,10 @@ function addRamadanDisplay(handlerInput, responseBuilder, day, status, city = 'G
           imsakCountdown: countdownLabel('imsak', city),
           iftarCountdown: countdownLabel('iftar', city),
           imsakTargetEpoch: countdownTargetEpoch('imsak', new Date(), city),
+          imsakNextTargetEpoch: nextCountdownTargetEpoch('imsak', new Date(), city),
           iftarTargetEpoch: countdownTargetEpoch('iftar', new Date(), city),
+          imsakNextTargetEpoch: nextCountdownTargetEpoch('imsak', new Date(), city),
+          iftarNextTargetEpoch: nextCountdownTargetEpoch('iftar', new Date(), city),
           prayerTimes: day && day.sunrise && day.dhuhr && day.asr && day.isha
             ? 'الفجر ' + day.fajr + '  |  الشروق ' + day.sunrise + '  |  الظهر ' + day.dhuhr +
               '  |  العصر ' + day.asr + '  |  المغرب ' + day.maghrib + '  |  العشاء ' + day.isha
