@@ -1,0 +1,111 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Transform": "AWS::Serverless-2016-10-31",
+  "Description": "Arabic-first Alexa Ramadan assistant with a DynamoDB user settings table.",
+  "Parameters": {
+    "AlexaSkillId": {
+      "Type": "String",
+      "Description": "Alexa skill ID allowed to invoke this Lambda function.",
+      "AllowedPattern": "^amzn1\\.ask\\.skill\\.[0-9a-fA-F-]+$",
+      "ConstraintDescription": "Enter the full amzn1.ask.skill skill ID."
+    }
+  },
+  "Resources": {
+    "UserSettingsTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "Properties": {
+        "BillingMode": "PAY_PER_REQUEST",
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "id",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "id",
+            "KeyType": "HASH"
+          }
+        ],
+        "SSESpecification": {
+          "SSEEnabled": true
+        }
+      }
+    },
+    "RamadanAssistantFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Properties": {
+        "CodeUri": ".",
+        "Handler": "lambda/index.handler",
+        "Runtime": "nodejs22.x",
+        "Architectures": [
+          "x86_64"
+        ],
+        "MemorySize": 256,
+        "Timeout": 10,
+        "Environment": {
+          "Variables": {
+            "USER_SETTINGS_TABLE": {
+              "Ref": "UserSettingsTable"
+            },
+            "RAMADAN_CITY": "Gabes"
+          }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem",
+                  "dynamodb:PutItem",
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": {
+                  "Fn::GetAtt": [
+                    "UserSettingsTable",
+                    "Arn"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "AlexaSkillPermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "RamadanAssistantFunction",
+            "Arn"
+          ]
+        },
+        "Principal": "alexa-appkit.amazon.com",
+        "EventSourceToken": {
+          "Ref": "AlexaSkillId"
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "LambdaFunctionArn": {
+      "Description": "Set this ARN as the custom endpoint in the Alexa Developer Console.",
+      "Value": {
+        "Fn::GetAtt": [
+          "RamadanAssistantFunction",
+          "Arn"
+        ]
+      }
+    },
+    "UserSettingsTableName": {
+      "Description": "DynamoDB table storing Alexa user preferences and reminder records.",
+      "Value": {
+        "Ref": "UserSettingsTable"
+      }
+    }
+  }
+}
