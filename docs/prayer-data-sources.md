@@ -83,3 +83,15 @@ Review the artifact's candidate metadata and comparison report. The candidate re
 
 
 If AlAdhan's annual calendar endpoint returns an unsuccessful API payload while HTTP remains available, the importer retries through the 12 documented monthly calendar endpoints and combines their results. The selected source route is recorded in candidate metadata. A failed monthly request stops the import with the failing month and API status; incomplete data is never written.
+
+
+## Runtime registry acceptance gate
+
+The runtime registry accepts only datasets whose status is explicitly allowed for local serving:
+
+- `verified-local`: checked against a named local authority or published timetable.
+- `transcribed-with-source-conflict`: retained for the documented Gabes reference while the identified source conflict remains visible for human review.
+
+A `calculated-unverified` API candidate, a pending-review entry, or an unknown status is rejected during registry validation. The dataset file's city, country, timezone, year, and verification status must match the registry entry. The full dataset validator also runs when the runtime loads a registered file.
+
+This gate does not convert the current Gabes reference into a conflict-free source. Its documented 1 March discrepancy remains visible and excluded from aggregate comparison statistics.
