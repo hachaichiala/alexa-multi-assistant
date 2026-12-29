@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   TIME_ZONE, getLocalDate, getLocalMinutes, getDay, getUpcomingPreFajr, getEventCountdown,
-  getTimetableAvailability
+  getTimetableAvailability, getTimeZone, getDatasetForDate
 } = require('../src/ramadan-service');
 
 test('uses the Tunisia time zone for local date and time', () => {
@@ -66,5 +66,22 @@ test('exposes only city and years backed by registered timetable data', () => {
     city: 'Gabes',
     years: [2026],
     timeZone: 'Africa/Tunis'
+  });
+});
+
+test('resolves the selected city timezone from its registered dataset', () => {
+  assert.equal(getTimeZone('Gabes'), 'Africa/Tunis');
+  assert.throws(() => getTimeZone('Sousse'), /No registered timetable or time zone/);
+});
+
+test('does not return timetable data for an unregistered city or year', () => {
+  assert.equal(getDatasetForDate('2026-02-17', 'Sousse'), null);
+  assert.equal(getDatasetForDate('2027-02-08', 'Gabes'), null);
+  assert.equal(getDay('2026-02-17', 'Sousse'), null);
+});
+
+test('keeps the requested city in timetable availability', () => {
+  assert.deepEqual(getTimetableAvailability('Sousse'), {
+    city: null, years: [], timeZone: null
   });
 });
