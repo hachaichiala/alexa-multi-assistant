@@ -37,7 +37,8 @@
             "fontSize": "20dp",
             "color": "#D9EAF7",
             "textAlign": "center",
-            "paddingTop": 8
+            "paddingTop": 8,
+            "id": "gregorianDate"
           },
           {
             "type": "Text",
@@ -76,7 +77,8 @@
                     "fontWeight": "bold",
                     "color": "#102A43",
                     "textAlign": "center",
-                    "paddingTop": 10
+                    "paddingTop": 10,
+                    "id": "imsakTime"
                   }
                 ]
               },
@@ -101,7 +103,8 @@
                     "fontWeight": "bold",
                     "color": "#102A43",
                     "textAlign": "center",
-                    "paddingTop": 10
+                    "paddingTop": 10,
+                    "id": "iftarTime"
                   }
                 ]
               }
@@ -150,7 +153,8 @@
             "fontSize": "18dp",
             "color": "#FFFFFF",
             "textAlign": "center",
-            "paddingTop": 20
+            "paddingTop": 20,
+            "id": "prayerTimes"
           },
           {
             "type": "Text",
@@ -184,7 +188,37 @@
           "type": "SetValue",
           "componentId": "fastingStatus",
           "property": "text",
-          "value": "${payload.ramadan.imsakTodayTargetEpoch == null || payload.ramadan.iftarTodayTargetEpoch == null ? 'حالة الصيام غير متاحة' : utcTime < payload.ramadan.imsakTodayTargetEpoch ? 'لم يبدأ الصيام بعد' : utcTime < payload.ramadan.iftarTodayTargetEpoch ? 'وقت الصيام' : 'انتهى صيام اليوم'}"
+          "value": "${payload.ramadan.imsakTodayTargetEpoch == null || payload.ramadan.iftarTodayTargetEpoch == null ? 'حالة الصيام غير متاحة' : utcTime < payload.ramadan.imsakTodayTargetEpoch ? 'لم يبدأ الصيام بعد' : utcTime < payload.ramadan.iftarTodayTargetEpoch ? 'وقت الصيام' : utcTime < payload.ramadan.nextDayStartEpoch ? 'انتهى صيام اليوم' : payload.ramadan.nextDayImsakTargetEpoch == null || payload.ramadan.nextDayIftarTargetEpoch == null ? 'خارج جدول رمضان' : utcTime < payload.ramadan.nextDayImsakTargetEpoch ? 'لم يبدأ الصيام بعد' : utcTime < payload.ramadan.nextDayIftarTargetEpoch ? 'وقت الصيام' : 'انتهى صيام اليوم'}"
+        },
+        {
+          "type": "SetValue",
+          "componentId": "gregorianDate",
+          "property": "text",
+          "value": "${utcTime >= payload.ramadan.nextDayStartEpoch ? payload.ramadan.nextDate : payload.ramadan.date}"
+        },
+        {
+          "type": "SetValue",
+          "componentId": "hijriDayLabel",
+          "property": "text",
+          "value": "${utcTime >= payload.ramadan.nextDayStartEpoch ? payload.ramadan.nextHijriDayLabel : payload.ramadan.hijriDayLabel}"
+        },
+        {
+          "type": "SetValue",
+          "componentId": "imsakTime",
+          "property": "text",
+          "value": "${utcTime >= payload.ramadan.nextDayStartEpoch ? payload.ramadan.nextImsak : payload.ramadan.imsak}"
+        },
+        {
+          "type": "SetValue",
+          "componentId": "iftarTime",
+          "property": "text",
+          "value": "${utcTime >= payload.ramadan.nextDayStartEpoch ? payload.ramadan.nextIftar : payload.ramadan.iftar}"
+        },
+        {
+          "type": "SetValue",
+          "componentId": "prayerTimes",
+          "property": "text",
+          "value": "${utcTime >= payload.ramadan.nextDayStartEpoch ? payload.ramadan.nextPrayerTimes : payload.ramadan.prayerTimes}"
         }
       ]
     }
