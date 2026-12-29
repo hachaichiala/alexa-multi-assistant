@@ -53,7 +53,11 @@ test('does not invent a default city when the registry is empty', () => {
     country: null,
     timezone: null,
     preFajrReminderEnabled: false,
-    reminderMinutes: 10
+    reminderMinutes: 10,
+    ramadanStartDate: null,
+    ramadanStartDateStatus: null,
+    ramadanStartDateSource: null,
+    ramadanStartDateConfirmedAt: null
   });
 });
 
