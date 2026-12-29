@@ -4,7 +4,7 @@ const Alexa = require('ask-sdk-core');
 const { DynamoDbPersistenceAdapter } = require('ask-sdk-dynamodb-persistence-adapter');
 const { getAvailableCities } = require('../src/dataset-registry');
 const { normalizeUserSettings, updateUserSettings } = require('../src/user-settings');
-const { getDay, getEventCountdown, getLocalDate, getUpcomingPreFajr, getTimetableAvailability } = require('../src/ramadan-service');
+const { getDay, getEventCountdown, getLocalDate, getUpcomingPreFajr, getTimetableAvailability, getTimeZone } = require('../src/ramadan-service');
 const { buildPreFajrReminder } = require('../src/reminders');
 const { createReminder } = require('../src/reminders-api');
 
@@ -29,7 +29,12 @@ async function saveUserSettings(handlerInput, changes) {
   return attributes.userSettings;
 }
 
-function addRamadanDisplay(handlerInput, responseBuilder, day, status) {
+function cityLabel(city) {
+  const record = getAvailableCities().find((entry) => entry.city.toLowerCase() === String(city || '').toLowerCase());
+  return record ? (record.arabicName || record.city) : String(city || '');
+}
+
+function addRamadanDisplay(handlerInput, responseBuilder, day, status, city = 'Gabes') {
   const interfaces = Alexa.getSupportedInterfaces(handlerInput.requestEnvelope);
   if (!interfaces['Alexa.Presentation.APL']) return responseBuilder;
   responseBuilder.addDirective({
@@ -39,8 +44,8 @@ function addRamadanDisplay(handlerInput, responseBuilder, day, status) {
     datasources: {
       payload: {
         ramadan: {
-          city: 'قابس',
-          date: getLocalDate(),
+          city: cityLabel(city),
+          date: getLocalDate(new Date(), city),
           imsak: day ? day.imsak : '--:--',
           iftar: day ? day.iftar : '--:--',
           prayerTimes: day && day.sunrise && day.dhuhr && day.asr && day.isha
@@ -55,21 +60,24 @@ function addRamadanDisplay(handlerInput, responseBuilder, day, status) {
   return responseBuilder;
 }
 
-function speakSchedule(handlerInput, event) {
-  const day = getDay();
+async function speakSchedule(handlerInput, event) {
+  const settings = await loadUserSettings(handlerInput);
+  const city = settings.city;
+  const cityName = cityLabel(city);
+  const day = getDay(new Date(), city);
   if (!day) {
     return handlerInput.responseBuilder
-      .speak('لا يتوفر لدي جدول مواقيت رمضان لهذا التاريخ في قابس. يرجى تحديث جدول المواقيت.')
+      .speak('لا يتوفر لدي جدول مواقيت رمضان لهذا التاريخ في ' + cityName + '. يرجى تحديث جدول المواقيت.')
       .getResponse();
   }
   if (event === 'imsak') {
     const responseBuilder = handlerInput.responseBuilder
-      .speak('وقت الإمساك اليوم في قابس هو الساعة ' + day.imsak + '، وهو وقت الفجر.');
-    return addRamadanDisplay(handlerInput, responseBuilder, day, 'موعد الإمساك').getResponse();
+      .speak('وقت الإمساك اليوم في ' + cityName + ' هو الساعة ' + day.imsak + '، وهو وقت الفجر.');
+    return addRamadanDisplay(handlerInput, responseBuilder, day, 'موعد الإمساك', city).getResponse();
   }
   const responseBuilder = handlerInput.responseBuilder
-    .speak('موعد الإفطار اليوم في قابس هو الساعة ' + day.iftar + '، عند أذان المغرب.');
-  return addRamadanDisplay(handlerInput, responseBuilder, day, 'موعد الإفطار').getResponse();
+    .speak('موعد الإفطار اليوم في ' + cityName + ' هو الساعة ' + day.iftar + '، عند أذان المغرب.');
+  return addRamadanDisplay(handlerInput, responseBuilder, day, 'موعد الإفطار', city).getResponse();
 }
 
 const LaunchRequestHandler = {
@@ -78,8 +86,9 @@ const LaunchRequestHandler = {
   },
   async handle(handlerInput) {
     const settings = await loadUserSettings(handlerInput);
-    const cityName = settings.city === 'Gabes' ? 'قابس' : settings.city;
-    const day = getDay();
+    const city = settings.city;
+    const cityName = cityLabel(city);
+    const day = getDay(new Date(), city);
     const speech = day
       ? 'مرحباً بك في مساعد رمضان في ' + cityName + '. الإمساك اليوم الساعة ' + day.imsak +
         '، والإفطار الساعة ' + day.iftar + '. يمكنك السؤال عن الوقت المتبقي للإفطار.'
@@ -87,7 +96,7 @@ const LaunchRequestHandler = {
     const responseBuilder = handlerInput.responseBuilder
       .speak(speech)
       .reprompt('قل: متى الإفطار؟ أو متى الإمساك؟');
-    return addRamadanDisplay(handlerInput, responseBuilder, day, day ? 'رمضان كريم' : 'لا تتوفر بيانات اليوم').getResponse();
+    return addRamadanDisplay(handlerInput, responseBuilder, day, day ? 'رمضان كريم' : 'لا تتوفر بيانات اليوم', city).getResponse();
   }
 };
 
@@ -96,7 +105,7 @@ const ImsakIntentHandler = {
     return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
       Alexa.getIntentName(handlerInput.requestEnvelope) === 'ImsakIntent';
   },
-  handle(handlerInput) {
+  async handle(handlerInput) {
     return speakSchedule(handlerInput, 'imsak');
   }
 };
@@ -106,7 +115,7 @@ const IftarIntentHandler = {
     return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
       Alexa.getIntentName(handlerInput.requestEnvelope) === 'IftarIntent';
   },
-  handle(handlerInput) {
+  async handle(handlerInput) {
     return speakSchedule(handlerInput, 'iftar');
   }
 };
@@ -116,21 +125,24 @@ const CountdownIntentHandler = {
     return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
       Alexa.getIntentName(handlerInput.requestEnvelope) === 'CountdownIntent';
   },
-  handle(handlerInput) {
+  async handle(handlerInput) {
+    const settings = await loadUserSettings(handlerInput);
+    const city = settings.city;
+    const cityName = cityLabel(city);
     const eventSlot = Alexa.getSlotValue(handlerInput.requestEnvelope, 'Event');
     const event = eventSlot === 'الإمساك' || eventSlot === 'imsak' ? 'imsak' : 'iftar';
-    const result = getEventCountdown(event);
+    const result = getEventCountdown(event, new Date(), city);
     if (!result) {
       return handlerInput.responseBuilder
-        .speak('لا يتوفر جدول مواقيت لهذا اليوم في قابس.')
+        .speak('لا يتوفر جدول مواقيت لهذا اليوم في ' + cityName + '.')
         .getResponse();
     }
     const label = event === 'imsak' ? 'الإمساك' : 'الإفطار';
-    const day = getDay(result.date);
+    const day = getDay(result.date, city);
     const responseBuilder = handlerInput.responseBuilder
       .speak('الوقت المتبقي على ' + label + ' هو ' +
         result.remaining.hours + ' ساعة و' + result.remaining.minutes + ' دقيقة.');
-    return addRamadanDisplay(handlerInput, responseBuilder, day, 'الوقت المتبقي على ' + label).getResponse();
+    return addRamadanDisplay(handlerInput, responseBuilder, day, 'الوقت المتبقي على ' + label, city).getResponse();
   }
 };
 
@@ -140,19 +152,22 @@ const PrayerTimesIntentHandler = {
     return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
       Alexa.getIntentName(handlerInput.requestEnvelope) === 'PrayerTimesIntent';
   },
-  handle(handlerInput) {
-    const day = getDay();
+  async handle(handlerInput) {
+    const settings = await loadUserSettings(handlerInput);
+    const city = settings.city;
+    const cityName = cityLabel(city);
+    const day = getDay(new Date(), city);
     if (!day || !day.sunrise || !day.dhuhr || !day.asr || !day.isha) {
       return handlerInput.responseBuilder
-        .speak('لا تتوفر لدي جميع مواقيت الصلاة لهذا التاريخ في قابس.')
+        .speak('لا تتوفر لدي جميع مواقيت الصلاة لهذا التاريخ في ' + cityName + '.')
         .getResponse();
     }
-    const speech = 'مواقيت الصلاة اليوم في قابس: الفجر ' + day.fajr +
+    const speech = 'مواقيت الصلاة اليوم في ' + cityName + ': الفجر ' + day.fajr +
       '، الشروق ' + day.sunrise + '، الظهر ' + day.dhuhr +
       '، العصر ' + day.asr + '، المغرب ' + day.maghrib +
       '، والعشاء ' + day.isha + '.';
     const responseBuilder = handlerInput.responseBuilder.speak(speech);
-    return addRamadanDisplay(handlerInput, responseBuilder, day, 'مواقيت الصلاة اليوم').getResponse();
+    return addRamadanDisplay(handlerInput, responseBuilder, day, 'مواقيت الصلاة اليوم', city).getResponse();
   }
 };
 
@@ -163,11 +178,12 @@ const AvailableCitiesIntentHandler = {
       Alexa.getIntentName(handlerInput.requestEnvelope) === 'AvailableCitiesIntent';
   },
   handle(handlerInput) {
-    const availability = getTimetableAvailability();
+    const settings = await loadUserSettings(handlerInput);
+    const availability = getTimetableAvailability(settings.city);
     const years = availability.years.length
       ? availability.years.join(' و')
       : 'لا توجد سنوات مسجلة';
-    const cityName = availability.city.toLowerCase() === 'gabes' ? 'قابس' : availability.city;
+    const cityName = cityLabel(availability.city);
     const speech = 'المدينة المسجلة حالياً هي ' + cityName + '. السنوات التي تتوفر لها بيانات مرجعية هي ' +
       years + '. لا تتوفر بيانات موثقة للعام الجاري ما لم يكن العام ضمن السنوات المذكورة، ولن أستخدم مواقيت سنة أخرى بدلاً منها.';
     return handlerInput.responseBuilder.speak(speech).getResponse();
@@ -243,10 +259,11 @@ const PreFajrReminderIntentHandler = {
         .speak('تنبيه الفجر غير مفعل في تفضيلاتك. قل: فعّل تنبيه الفجر، ثم اطلب إعداد التنبيه.')
         .getResponse();
     }
-    const pending = getUpcomingPreFajr();
+    const pendingTimeZone = getTimeZone(settings.city);
+    const pending = getUpcomingPreFajr(new Date(), settings.city);
     if (!pending) {
       return handlerInput.responseBuilder
-        .speak('لا تتوفر بيانات موعد الفجر القادم في جدول قابس.')
+        .speak('لا تتوفر بيانات موعد الفجر القادم في جدول ' + cityLabel(settings.city) + '.')
         .getResponse();
     }
 
@@ -259,7 +276,7 @@ const PreFajrReminderIntentHandler = {
     }
 
     const attributes = handlerInput.attributesManager.getSessionAttributes();
-    attributes.pendingPreFajrReminder = pending;
+    attributes.pendingPreFajrReminder = { ...pending, city: settings.city, timeZone: pendingTimeZone };
     handlerInput.attributesManager.setSessionAttributes(attributes);
     return handlerInput.responseBuilder
       .speak('موعد التنبيه قبل الفجر بعشر دقائق هو ' + pending.reminderTime +
@@ -296,6 +313,7 @@ const YesIntentHandler = {
       const reminder = buildPreFajrReminder({
         date: pending.date,
         fajr: pending.fajr,
+        timeZone: pending.timeZone || 'Africa/Tunis',
         requestTime: new Date().toISOString()
       });
       await createReminder({
@@ -340,7 +358,7 @@ const HelpIntentHandler = {
   },
   handle(handlerInput) {
     return handlerInput.responseBuilder
-      .speak('اسألني عن مواقيت الصلاة أو وقت الإمساك أو موعد الإفطار أو الوقت المتبقي لهما في قابس.')
+      .speak('اسألني عن مواقيت الصلاة أو وقت الإمساك أو موعد الإفطار أو الوقت المتبقي لهما في مدينتك المسجلة.')
       .reprompt('كيف أساعدك؟')
       .getResponse();
   }
