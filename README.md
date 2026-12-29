@@ -13,7 +13,8 @@ An Arabic-first Alexa skill for Ramadan prayer and fasting times, starting in Ga
 
 ## Current implementation
 
-- Reads the supplied Gabes 2026 Ramadan timetable.
+- Reads the supplied Gabes 2026 Ramadan timetable, including Fajr, sunrise, Dhuhr, Asr, Maghrib, and Isha.
+- Answers an Arabic intent for all six daily prayer times during the dates covered by the timetable.
 - Uses the Africa/Tunis time zone for date and countdown calculations.
 - Answers Alexa intents for imsak, iftar, and countdown requests.
 - Provides an Arabic interaction model in `skill-package/interactionModels/ar-SA.json`.
