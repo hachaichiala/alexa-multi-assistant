@@ -57,7 +57,7 @@ test('privacy policy discloses the saved user-confirmed Ramadan start date', () 
 
 
 
-test('terms explain that Alexa date confirmation records the user's selection', () => {
+test("terms explain that Alexa date confirmation records the user's selection", () => {
   assert.match(terms, /confirm the first day of Ramadan through the Alexa skill/i);
   assert.match(terms, /does not certify the date as an official announcement/i);
 });
