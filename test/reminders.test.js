@@ -33,3 +33,22 @@ test('rejects invalid reminder inputs', () => {
     date: '01-03-2026', fajr: '05:25', requestTime: '2026-02-28T18:00:00Z'
   }), /YYYY-MM-DD/);
 });
+
+test('uses the selected city IANA timezone for an absolute reminder', () => {
+  const body = buildPreFajrReminder({
+    date: '2026-03-01',
+    fajr: '05:25',
+    requestTime: '2026-02-28T18:00:00.000Z',
+    timeZone: 'Africa/Tunis'
+  });
+  assert.equal(body.trigger.timeZoneId, 'Africa/Tunis');
+});
+
+test('rejects an invalid city timezone instead of scheduling in a fallback zone', () => {
+  assert.throws(() => buildPreFajrReminder({
+    date: '2026-03-01',
+    fajr: '05:25',
+    requestTime: '2026-02-28T18:00:00.000Z',
+    timeZone: 'Invalid/City'
+  }), /valid IANA time zone/);
+});
