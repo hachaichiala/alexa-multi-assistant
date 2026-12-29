@@ -6,7 +6,8 @@ const {
   listDatasets,
   getAvailableCities,
   getAvailableYears,
-  getDataset
+  getDataset,
+  validateRegistryEntries
 } = require('../src/dataset-registry');
 
 test('lists registered city and year datasets with provenance metadata', () => {
@@ -52,4 +53,20 @@ test('returns null for a city or year without a registered timetable', () => {
 
 test('rejects invalid year selection', () => {
   assert.throws(() => getDataset({ city: 'Gabes', year: 2201 }), /year must be an integer/);
+});
+
+test('rejects calculated-unverified candidates from the runtime registry', () => {
+  const entry = { ...listDatasets()[0], status: 'calculated-unverified' };
+  assert.throws(() => validateRegistryEntries([entry]), /invalid entry/);
+});
+
+test('rejects unknown runtime trust statuses', () => {
+  const entry = { ...listDatasets()[0], status: 'pending-review' };
+  assert.throws(() => validateRegistryEntries([entry]), /invalid entry/);
+});
+
+test('rejects duplicate city-year records and missing provenance', () => {
+  const entry = listDatasets()[0];
+  assert.throws(() => validateRegistryEntries([entry, { ...entry, id: 'gabes-2026-copy' }]), /duplicate city and year/);
+  assert.throws(() => validateRegistryEntries([{ ...entry, source: '' }]), /invalid entry/);
 });
