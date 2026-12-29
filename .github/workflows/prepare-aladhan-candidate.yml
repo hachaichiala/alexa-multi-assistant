@@ -1,0 +1,110 @@
+name: Prepare AlAdhan city candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      city:
+        description: Canonical city name
+        required: true
+        default: Gabes
+        type: string
+      city_slug:
+        description: Lowercase filename slug, letters, numbers, and hyphens
+        required: true
+        default: gabes
+        type: string
+      country:
+        description: Two-letter ISO country code
+        required: true
+        default: TN
+        type: string
+      timezone:
+        description: IANA timezone
+        required: true
+        default: Africa/Tunis
+        type: string
+      year:
+        description: Gregorian year containing Ramadan
+        required: true
+        default: "2027"
+        type: string
+      latitude:
+        description: Verified decimal latitude for the city reference point
+        required: true
+        type: string
+      longitude:
+        description: Verified decimal longitude for the city reference point
+        required: true
+        type: string
+      method:
+        description: AlAdhan calculation method
+        required: true
+        default: "18"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-candidate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Validate workflow inputs and prepare output paths
+        id: paths
+        env:
+          CITY_SLUG: ${{ inputs.city_slug }}
+          YEAR: ${{ inputs.year }}
+        run: |
+          if [[ ! "$CITY_SLUG" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+            echo "city_slug must contain lowercase letters, digits, and hyphens only."
+            exit 1
+          fi
+          if [[ ! "$YEAR" =~ ^[0-9]{4}$ ]]; then
+            echo "year must contain exactly four digits."
+            exit 1
+          fi
+          echo "candidate=data/$CITY_SLUG-$YEAR-aladhan-candidate.json" >> "$GITHUB_OUTPUT"
+          echo "report=reports/$CITY_SLUG-$YEAR-onboarding.json" >> "$GITHUB_OUTPUT"
+      - name: Check project and city slot consistency
+        run: |
+          npm run check
+          npm run check:city-slot
+      - name: Import and validate candidate
+        env:
+          CITY: ${{ inputs.city }}
+          COUNTRY: ${{ inputs.country }}
+          TIMEZONE: ${{ inputs.timezone }}
+          YEAR: ${{ inputs.year }}
+          LATITUDE: ${{ inputs.latitude }}
+          LONGITUDE: ${{ inputs.longitude }}
+          METHOD: ${{ inputs.method }}
+          CANDIDATE: ${{ steps.paths.outputs.candidate }}
+          REPORT: ${{ steps.paths.outputs.report }}
+        run: |
+          node scripts/import-aladhan-dataset.js \
+            --city "$CITY" \
+            --country "$COUNTRY" \
+            --timezone "$TIMEZONE" \
+            --year "$YEAR" \
+            --latitude "$LATITUDE" \
+            --longitude "$LONGITUDE" \
+            --method "$METHOD" \
+            --output "$CANDIDATE" \
+            --report "$REPORT"
+      - name: Upload candidate evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: aladhan-${{ inputs.city_slug }}-${{ inputs.year }}-candidate
+          path: |
+            ${{ steps.paths.outputs.candidate }}
+            ${{ steps.paths.outputs.report }}
+          if-no-files-found: error
+          retention-days: 30
