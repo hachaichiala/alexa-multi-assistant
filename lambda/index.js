@@ -467,7 +467,7 @@ const HelpIntentHandler = {
   },
   handle(handlerInput) {
     return handlerInput.responseBuilder
-      .speak('اسألني عن مواقيت الصلاة أو وقت الإمساك أو موعد الإفطار أو الوقت المتبقي لهما في مدينتك المسجلة.')
+      .speak('اسألني عن مواقيت الصلاة أو وقت الإمساك أو موعد الإفطار أو الوقت المتبقي لهما، ويمكنك السؤال عن آخر تنبيه للفجر.')
       .reprompt('كيف أساعدك؟')
       .getResponse();
   }
