@@ -193,3 +193,18 @@ A successful result is a proposal only. The command does not edit the registry, 
 The integration suite `test/city-runtime-integration.test.js` checks the full trust boundary between onboarding and Alexa-facing runtime services. It verifies that only registry-backed cities appear in availability and user settings, registered Gabes data flows through fasting-time and countdown calculations, and a structurally valid new-city candidate stays unavailable to runtime while its status remains `calculated-unverified`.
 
 The suite also exercises failed onboarding for invalid timezones, missing prayer values, and malformed dates, followed by successful revalidation after correcting the timezone. The new-city data used in these tests is a synthetic fixture derived from the existing test dataset. It is not a real Sousse timetable and is never added to the runtime registry.
+
+
+## Keep Alexa city recognition synchronized
+
+The Arabic interaction model's `SupportedCity` slot is generated from `data/registry.json`. The registry is the only source of cities eligible for selection. Each registered city contributes its Arabic display name, canonical name, and optional `aliases` values. Multiple Ramadan years for the same city produce one slot entry.
+
+After a separately reviewed city and dataset have been added to the runtime registry, run:
+
+```sh
+npm run sync:city-slot
+npm run check:city-slot
+npm test
+```
+
+The CI workflow runs the check automatically and fails if the interaction model omits a registered city or includes a city absent from the registry. This keeps voice recognition aligned with runtime eligibility. The backend still validates every requested city against the runtime registry, so Alexa recognition alone never grants timetable access.
