@@ -40,3 +40,11 @@ test('deployment guide uses real line breaks in the DynamoDB setup section', () 
   assert.match(deployment, /## 3\. Configure persistent user settings\n\n1\./);
   assert.doesNotMatch(deployment, /\\\\n\\\\n1\. Create a DynamoDB/);
 });
+
+
+test('deployment guide documents best-effort APL tick timing and device verification', () => {
+  assert.match(deployment, /APL tick events/i);
+  assert.match(deployment, /one-second minimum delay/i);
+  assert.match(deployment, /absolute timestamps/i);
+  assert.match(deployment, /physical Echo Show/i);
+});
