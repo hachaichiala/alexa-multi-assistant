@@ -50,8 +50,8 @@
       "containsAds": false,
       "locales": {
         "ar-SA": {
-          "privacyPolicyUrl": "REPLACE_WITH_PRIVACY_POLICY_URL",
-          "termsOfUseUrl": "REPLACE_WITH_TERMS_OF_USE_URL"
+          "privacyPolicyUrl": "https://hachaichiala.github.io/alexa-multi-assistant/privacy-policy/",
+          "termsOfUseUrl": "https://hachaichiala.github.io/alexa-multi-assistant/terms-of-use/"
         }
       }
     }
