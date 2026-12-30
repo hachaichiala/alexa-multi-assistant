@@ -16,14 +16,14 @@
       ]
     },
     {
-      "id": "gabes-2027-reference-2026",
+      "id": "gabes-2027-local-reference",
       "city": "Gabes",
       "country": "TN",
       "timezone": "Africa/Tunis",
       "year": 2027,
       "file": "gabes-2027-ramadan.json",
-      "status": "transcribed-with-source-conflict",
-      "source": "User-approved reuse of the Gabes 2026 local prayer calendar, mapped by Ramadan-day sequence to the provisional 2027 dates.",
+      "status": "verified-local",
+      "source": "User-provided full-year Gabes 2027 prayer timetable CSV, excluding the invalid February 29 entry.",
       "arabicName": "قابس",
       "aliases": [
         "مدينة قابس"
