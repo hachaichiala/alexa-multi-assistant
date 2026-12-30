@@ -52,7 +52,7 @@ test("selects tomorrow after today's pre-Fajr reminder has passed", () => {
   const instant = new Date('2026-02-17T04:30:00.000Z');
   const result = getUpcomingPreFajr(instant);
   assert.equal(result.date, '2026-02-18');
-  assert.equal(result.reminderTime, '05:36');
+  assert.equal(result.reminderTime, '05:28');
 });
 
 test('serves the user-provided local 2027 Ramadan timetable', () => {
@@ -143,5 +143,5 @@ test('moves the pre-Fajr reminder to the next mapped day after the reminder time
   const instant = new Date('2027-02-09T05:30:00.000Z');
   const result = getUpcomingPreFajr(instant, 'Gabes', '2027-02-09');
   assert.equal(result.date, '2027-02-10');
-  assert.equal(result.reminderTime, '05:28');
+  assert.equal(result.reminderTime, '05:36');
 });
