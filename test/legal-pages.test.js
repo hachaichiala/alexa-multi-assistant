@@ -35,11 +35,11 @@ test('public legal page workflow supports manual and automatic publication', () 
 
 const deployment = fs.readFileSync(path.join(root, 'docs/deployment.md'), 'utf8');
 
-test('deployment guide distinguishes temporary mapped data from verified release data', () => {
-  assert.match(deployment, /temporary mapped 2027 dataset/i);
-  assert.match(deployment, /not a verified local 2027 timetable/i);
-  assert.match(deployment, /does not satisfy the production release gate/i);
-  assert.doesNotMatch(deployment, /user-approved 2027 timetable/i);
+test('deployment guide documents the complete local 2027 annual timetable', () => {
+  assert.match(deployment, /user-provided Gabes 2027 full-year timetable/i);
+  assert.match(deployment, /365 valid Gregorian dates/i);
+  assert.match(deployment, /local full-year reference/i);
+  assert.doesNotMatch(deployment, /temporary mapped 2027 dataset/i);
 });
 
 test('deployment guide uses real line breaks in the DynamoDB setup section', () => {
