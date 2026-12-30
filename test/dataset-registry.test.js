@@ -48,9 +48,19 @@ test('loads and validates the registered Gabes 2026 timetable', () => {
   assert.equal(dataset.days[0].fajr, '05:39');
 });
 
-test('returns null for an unknown city and resolves the registered 2027 reference', () => {
+test('loads all 365 dates from the registered compact Gabes 2027 annual timetable', () => {
   assert.equal(getDataset({ city: 'Sousse', year: 2026 }), null);
-  assert.equal(getDataset({ city: 'Gabes', year: 2027 }).registryId, 'gabes-2027-local-reference');
+  const dataset = getDataset({ city: 'Gabes', year: 2027 });
+  assert.equal(dataset.registryId, 'gabes-2027-local-reference');
+  assert.equal(dataset.days.length, 365);
+  assert.equal(dataset.days[0].date, '2027-01-01');
+  assert.equal(dataset.days[0].fajr, '05:55');
+  assert.equal(dataset.days[37].date, '2027-02-07');
+  assert.equal(dataset.days[38].date, '2027-02-08');
+  assert.equal(dataset.days[38].fajr, '05:47');
+  assert.equal(dataset.days[67].date, '2027-03-09');
+  assert.equal(dataset.days[364].date, '2027-12-31');
+  assert.equal(dataset.days[364].maghrib, '17:23');
 });
 
 test('rejects invalid year selection', () => {
