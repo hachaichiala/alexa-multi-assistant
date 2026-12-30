@@ -41,8 +41,14 @@ function validateDatasetData(data) {
     throw new TypeError('fasting_rule must define imsak as Fajr, a 10-minute reminder, and iftar as Maghrib.');
   }
 
-  if (!Array.isArray(data.days) || data.days.length < 29 || data.days.length > 30) {
-    throw new RangeError('A Ramadan dataset must contain 29 or 30 days.');
+  const yearStart = Date.UTC(data.year, 0, 1);
+  const nextYearStart = Date.UTC(data.year + 1, 0, 1);
+  const fullYearDayCount = (nextYearStart - yearStart) / 86400000;
+  const isRamadanWindow = Array.isArray(data.days) &&
+    (data.days.length === 29 || data.days.length === 30);
+  const isFullYear = Array.isArray(data.days) && data.days.length === fullYearDayCount;
+  if (!isRamadanWindow && !isFullYear) {
+    throw new RangeError('A timetable dataset must contain 29 or 30 Ramadan days or all days of its Gregorian year.');
   }
 
   const seenDates = new Set();
