@@ -41,7 +41,7 @@ The skill stores each Alexa user's selected registered city, its registry-define
 5. Enable the Reminders read/write permission.
 6. Set the custom endpoint to the Lambda ARN copied above.
 7. Add the Alexa Skills Kit trigger to the Lambda function and allow the skill to invoke it.
-8. Replace the endpoint and policy URL placeholders in `skill-package/skill.json.template` before submitting a manifest.
+8. Replace the Lambda endpoint placeholder in `skill-package/skill.json.template` with the deployed function ARN. The privacy policy and terms URLs are already configured.
 
 ## 5. Test before publication
 
@@ -58,7 +58,7 @@ The Echo Show countdown uses APL tick events and the device's UTC clock. Updates
 - The temporary Gabes 2027 timetable is mapped from the 2026 reference for interim operation only. It is not verified local 2027 data. The user confirms the Ramadan first-day date through the Alexa skill after the local announcement. This confirmation is saved per Alexa user and shifts the timetable by Ramadan-day order. The provisional Eid date remains separate and is not automatically certified by confirming the first day.
 - The calendar source has a one-minute discrepancy for 1 March 2026. The March-page values are selected and the discrepancy is documented in the data file.
 - The interaction model uses `ar-SA`. Do not claim a Tunisia-specific Alexa locale unless Amazon lists and supports one for the target marketplace.
-- Replace the privacy policy and terms URLs with real public pages controlled by the publisher. Do not submit the placeholders.
+- The privacy policy and terms URLs are configured in the manifest template. Confirm the published pages remain accessible before submission.
 - A successful GitHub build is not an AWS deployment and does not verify behavior on a physical Echo device.
 
 
@@ -155,15 +155,11 @@ The template grants the Lambda function only `dynamodb:GetItem`, `dynamodb:PutIt
 The SAM template provisions infrastructure only. It does not publish the Alexa skill, provide the privacy policy or terms pages, or verify the 2027 prayer timetable. The user confirms the Ramadan first day through the skill after the announcement. The release-readiness report must still show `READY` before publication.
 
 
-## Publish the privacy policy and terms pages
+## Published legal pages
 
-The repository includes draft privacy and terms pages plus a manual GitHub Pages workflow. Before publishing:
+The privacy policy and terms pages have been published through the GitHub Pages workflow. Their URLs are already configured in `skill-package/skill.json.template`:
 
-1. Replace `[Publisher legal name]` and `[Publisher contact email]` in `docs/privacy-policy.md` and `docs/terms-of-use.md`.
-2. In GitHub repository Settings, open Pages and set the build source to GitHub Actions.
-3. Run the `Publish legal pages` workflow from the Actions tab.
-4. Copy the deployed page URL from the completed workflow.
-5. Set the privacy policy and terms URLs in `skill-package/skill.json.template` to the two deployed HTTPS pages.
-6. Run `npm run release:readiness` and review the report.
+- Privacy policy: https://hachaichiala.github.io/alexa-multi-assistant/privacy-policy/
+- Terms of use: https://hachaichiala.github.io/alexa-multi-assistant/terms-of-use/
 
-The publishing workflow refuses to deploy while publisher placeholders remain. The draft pages are not public URLs until the workflow completes successfully. The publisher must review the wording and provide valid contact details before publication.
+The workflow republishes these pages automatically when the legal documents or publishing workflow change. Review the publisher details and page availability before submitting the skill.
