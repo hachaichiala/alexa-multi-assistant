@@ -17,8 +17,8 @@ test('legal pages identify publisher fields that must be completed before publis
   assert.match(terms, /\[Publisher contact email\]/);
 });
 
-test('public legal page workflow is manual and blocks unresolved publisher placeholders', () => {
-  assert.match(workflow, /workflow_dispatch/);
+test('public legal page workflow supports manual and automatic publication and blocks unresolved placeholders', () => {
+  assert.match(workflow, /workflow_dispatch/);\n  assert.match(workflow, /branches: \\[main\\]/);\n  assert.match(workflow, /docs\\/privacy-policy\\.md/);
   assert.match(workflow, /Require completed publisher details/);
   assert.match(workflow, /actions\/configure-pages@v5/);
   assert.match(workflow, /actions\/deploy-pages@v4/);
