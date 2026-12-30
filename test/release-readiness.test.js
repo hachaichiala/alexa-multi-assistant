@@ -17,8 +17,10 @@ test('reports current publication blockers without failing normal builds', () =>
   assert.ok(report.blockers.includes('verified_prayer_dataset'));
   assert.ok(report.checks.some((item) => item.name === 'ramadan_date_confirmation_flow' && item.status === 'PASS'));
   assert.ok(report.blockers.includes('lambda_endpoint'));
-  assert.ok(report.blockers.includes('privacy_policy_url'));
-  assert.ok(report.blockers.includes('terms_url'));
+  assert.equal(report.checks.find((item) => item.name === 'privacy_policy_url').status, 'PASS');
+  assert.equal(report.checks.find((item) => item.name === 'terms_url').status, 'PASS');
+  assert.ok(!report.blockers.includes('privacy_policy_url'));
+  assert.ok(!report.blockers.includes('terms_url'));
   assert.equal(report.target.city, 'Gabes');
   assert.equal(report.target.year, 2027);
 });
