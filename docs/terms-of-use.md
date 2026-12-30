@@ -1,3 +1,7 @@
+---
+permalink: /terms-of-use/
+---
+
 # Terms of Use
 
 Last updated: 2026-12-30
