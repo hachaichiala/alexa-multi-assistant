@@ -50,7 +50,7 @@ test('loads and validates the registered Gabes 2026 timetable', () => {
 
 test('returns null for an unknown city and resolves the registered 2027 reference', () => {
   assert.equal(getDataset({ city: 'Sousse', year: 2026 }), null);
-  assert.equal(getDataset({ city: 'Gabes', year: 2027 }).registryId, 'gabes-2027-reference-2026');
+  assert.equal(getDataset({ city: 'Gabes', year: 2027 }).registryId, 'gabes-2027-local-reference');
 });
 
 test('rejects invalid year selection', () => {
