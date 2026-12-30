@@ -2,6 +2,13 @@ name: Publish legal pages
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-legal-pages.yml"
+      - "docs/privacy-policy.md"
+      - "docs/terms-of-use.md"
+      - "docs/public/**"
 
 permissions:
   contents: read
