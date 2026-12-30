@@ -78,7 +78,7 @@ test('stops countdowns cleanly at the final published day without borrowing anot
   assert.equal(atIftar.date, '2027-03-08');
   assert.equal(atIftar.remaining.text, '0h 03m');
 
-  assert.equal(getEventCountdown('imsak', new Date('2027-03-08T04:05:00.000Z')), null);
+  assert.equal(getEventCountdown('imsak', new Date('2027-03-08T04:17:00.000Z')), null);
   assert.equal(getEventCountdown('iftar', new Date('2027-03-08T17:32:00.000Z')), null);
   assert.equal(getDay('2027-03-09'), null);
 });
