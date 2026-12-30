@@ -12,23 +12,24 @@ const terms = fs.readFileSync(path.join(root, 'docs/terms-of-use.md'), 'utf8');
 
 test('published legal pages identify the publisher and contain no unresolved placeholders', () => {
   for (const page of [privacy, terms]) {
-    assert.match(page, /Publisher: Hachaichi ala Eddine/);
-    assert.match(page, /Hachaichiala@yahoo\\.fr/);
-    assert.doesNotMatch(page, /\\[Publisher legal name\\]|\\[Publisher contact email\\]/);
+    assert.ok(page.includes('Publisher: Hachaichi ala Eddine'));
+    assert.ok(page.includes('Hachaichiala@yahoo.fr'));
+    assert.ok(!page.includes('[Publisher legal name]'));
+    assert.ok(!page.includes('[Publisher contact email]'));
   }
-  assert.match(privacy, /permalink: \\/privacy-policy\\//);
-  assert.match(terms, /permalink: \\/terms-of-use\\//);
+  assert.ok(privacy.includes('permalink: /privacy-policy/'));
+  assert.ok(terms.includes('permalink: /terms-of-use/'));
 });
 
 test('public legal page workflow supports manual and automatic publication', () => {
-  assert.match(workflow, /workflow_dispatch/);
-  assert.match(workflow, /branches: \\[main\\]/);
-  assert.match(workflow, /docs\\/privacy-policy\\.md/);
-  assert.match(workflow, /Require completed publisher details/);
-  assert.match(workflow, /actions\\/configure-pages@v5/);
-  assert.match(workflow, /actions\\/deploy-pages@v4/);
-  assert.match(workflow, /pages: write/);
-  assert.match(workflow, /id-token: write/);
+  assert.ok(workflow.includes('workflow_dispatch'));
+  assert.ok(workflow.includes('branches: [main]'));
+  assert.ok(workflow.includes('docs/privacy-policy.md'));
+  assert.ok(workflow.includes('Require completed publisher details'));
+  assert.ok(workflow.includes('actions/configure-pages@v5'));
+  assert.ok(workflow.includes('actions/deploy-pages@v4'));
+  assert.ok(workflow.includes('pages: write'));
+  assert.ok(workflow.includes('id-token: write'));
 });
 
 
