@@ -61,26 +61,27 @@ test('serves the user-provided local 2027 Ramadan timetable', () => {
   assert.equal(day.imsak, '05:47');
   assert.equal(day.preFajrReminder, '05:37');
   assert.equal(day.iftar, '17:59');
-  assert.equal(getDatasetForDate('2027-02-08', 'Gabes').days.length, 29);
+  assert.equal(getDatasetForDate('2027-02-08', 'Gabes').days.length, 365);
   assert.equal(getDay('2027-03-08').fajr, '05:16');
-  assert.equal(getDay('2027-03-09'), null);
+  assert.equal(getDay('2027-03-09').fajr, '05:15');
   assert.equal(getEventCountdown('iftar', '2027-02-08').time, '17:59');
   assert.equal(getUpcomingPreFajr('2027-02-07').reminderTime, '05:37');
 });
 
-test('stops countdowns cleanly at the final published day without borrowing another date', () => {
-  const beforeFajr = getEventCountdown('imsak', new Date('2027-03-08T04:03:00.000Z'));
-  assert.equal(beforeFajr.date, '2027-03-08');
-  assert.equal(beforeFajr.time, '05:16');
-  assert.equal(beforeFajr.remaining.text, '0h 13m');
+test('stops countdowns cleanly at the final annual timetable day', () => {
+  const beforeFajr = getEventCountdown('imsak', new Date('2027-12-31T04:50:00.000Z'));
+  assert.equal(beforeFajr.date, '2027-12-31');
+  assert.equal(beforeFajr.time, '05:55');
+  assert.equal(beforeFajr.remaining.text, '0h 05m');
 
-  const atIftar = getEventCountdown('iftar', new Date('2027-03-08T17:21:00.000Z'));
-  assert.equal(atIftar.date, '2027-03-08');
+  const atIftar = getEventCountdown('iftar', new Date('2027-12-31T16:20:00.000Z'));
+  assert.equal(atIftar.date, '2027-12-31');
+  assert.equal(atIftar.time, '17:23');
   assert.equal(atIftar.remaining.text, '0h 03m');
 
-  assert.equal(getEventCountdown('imsak', new Date('2027-03-08T04:17:00.000Z')), null);
-  assert.equal(getEventCountdown('iftar', new Date('2027-03-08T17:32:00.000Z')), null);
-  assert.equal(getDay('2027-03-09'), null);
+  assert.equal(getEventCountdown('imsak', new Date('2027-12-31T04:56:00.000Z')), null);
+  assert.equal(getEventCountdown('iftar', new Date('2027-12-31T16:24:00.000Z')), null);
+  assert.equal(getDay('2028-01-01'), null);
 });
 
 test('exposes only city and years backed by registered timetable data', () => {
