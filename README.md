@@ -65,7 +65,7 @@ The supplied 2026 Gabes prayer calendar is the reference source. The duplicate 2
 
 ## Planned stack
 
-- Node.js 20+
+- Node.js 22.x (AWS Lambda runtime)
 - Alexa Skills Kit SDK
 - Alexa Presentation Language (APL)
 - Alexa Reminders API
