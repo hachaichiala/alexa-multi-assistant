@@ -21,8 +21,12 @@ test('deployment manifest enables APL and the Alexa reminders permission', () =>
 
 test('deployment manifest clearly marks values that require deployment setup', () => {
   assert.match(manifest.apis.custom.endpoint.uri, /^REPLACE_WITH_/);
-  assert.match(
+  assert.equal(
     manifest.privacyAndCompliance.locales['ar-SA'].privacyPolicyUrl,
-    /^REPLACE_WITH_/
+    'https://hachaichiala.github.io/alexa-multi-assistant/privacy-policy/'
+  );
+  assert.equal(
+    manifest.privacyAndCompliance.locales['ar-SA'].termsOfUseUrl,
+    'https://hachaichiala.github.io/alexa-multi-assistant/terms-of-use/'
   );
 });
