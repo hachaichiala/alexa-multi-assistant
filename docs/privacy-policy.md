@@ -1,3 +1,7 @@
+---
+permalink: /privacy-policy/
+---
+
 # Privacy Policy
 
 Last updated: 2026-12-30
