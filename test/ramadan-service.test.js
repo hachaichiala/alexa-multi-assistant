@@ -37,7 +37,7 @@ test("switches to the next published day after today's iftar", () => {
   const instant = new Date('2026-02-17T18:00:00.000Z');
   const result = getEventCountdown('iftar', instant);
   assert.equal(result.date, '2026-02-18');
-  assert.equal(result.time, '18:08');
+  assert.equal(result.time, '18:00');
   assert.equal(result.remaining.text, '23h 08m');
 });
 
@@ -52,26 +52,26 @@ test("selects tomorrow after today's pre-Fajr reminder has passed", () => {
   const instant = new Date('2026-02-17T04:30:00.000Z');
   const result = getUpcomingPreFajr(instant);
   assert.equal(result.date, '2026-02-18');
-  assert.equal(result.reminderTime, '05:28');
+  assert.equal(result.reminderTime, '05:36');
 });
 
-test('serves the approved 2026 reference as the 2027 Ramadan timetable', () => {
+test('serves the user-provided local 2027 Ramadan timetable', () => {
   const day = getDay('2027-02-08');
-  assert.equal(day.fajr, '05:39');
-  assert.equal(day.imsak, '05:39');
-  assert.equal(day.preFajrReminder, '05:29');
-  assert.equal(day.iftar, '18:07');
+  assert.equal(day.fajr, '05:47');
+  assert.equal(day.imsak, '05:47');
+  assert.equal(day.preFajrReminder, '05:37');
+  assert.equal(day.iftar, '17:59');
   assert.equal(getDatasetForDate('2027-02-08', 'Gabes').days.length, 29);
-  assert.equal(getDay('2027-03-08').fajr, '05:04');
+  assert.equal(getDay('2027-03-08').fajr, '05:16');
   assert.equal(getDay('2027-03-09'), null);
-  assert.equal(getEventCountdown('iftar', '2027-02-08').time, '18:07');
-  assert.equal(getUpcomingPreFajr('2027-02-07').reminderTime, '05:29');
+  assert.equal(getEventCountdown('iftar', '2027-02-08').time, '17:59');
+  assert.equal(getUpcomingPreFajr('2027-02-07').reminderTime, '05:37');
 });
 
 test('stops countdowns cleanly at the final published day without borrowing another date', () => {
   const beforeFajr = getEventCountdown('imsak', new Date('2027-03-08T04:03:00.000Z'));
   assert.equal(beforeFajr.date, '2027-03-08');
-  assert.equal(beforeFajr.time, '05:04');
+  assert.equal(beforeFajr.time, '05:16');
   assert.equal(beforeFajr.remaining.text, '0h 01m');
 
   const atIftar = getEventCountdown('iftar', new Date('2027-03-08T17:31:00.000Z'));
@@ -113,10 +113,10 @@ test('maps timetable rows by Ramadan day when the user confirms a shifted start 
   const first = getDay('2027-02-09', 'Gabes', '2027-02-09');
   const second = getDay('2027-02-10', 'Gabes', '2027-02-09');
   assert.equal(first.hijri_day, 1);
-  assert.equal(first.fajr, '05:39');
+  assert.equal(first.fajr, '05:47');
   assert.equal(first.date, '2027-02-09');
   assert.equal(second.hijri_day, 2);
-  assert.equal(second.fajr, '05:38');
+  assert.equal(second.fajr, '05:46');
   assert.equal(getDay('2027-02-08', 'Gabes', '2027-02-09'), null);
   assert.equal(getDay('2027-03-10', 'Gabes', '2027-02-09'), null);
 });
@@ -124,10 +124,10 @@ test('maps timetable rows by Ramadan day when the user confirms a shifted start 
 test('applies the confirmed start date to countdowns and pre-Fajr reminders', () => {
   const countdown = getEventCountdown('iftar', '2027-02-09', 'Gabes', '2027-02-09');
   assert.equal(countdown.date, '2027-02-09');
-  assert.equal(countdown.time, '18:07');
+  assert.equal(countdown.time, '17:59');
   const reminder = getUpcomingPreFajr('2027-02-08', 'Gabes', '2027-02-09');
   assert.equal(reminder.date, '2027-02-09');
-  assert.equal(reminder.reminderTime, '05:29');
+  assert.equal(reminder.reminderTime, '05:37');
 });
 
 
