@@ -27,8 +27,9 @@ function mapRamadanDay(dataset, date, startDate) {
   const sourceStartIndex = dataset.days.findIndex((day) => day.date === referenceStart);
   if (sourceStartIndex < 0) return null;
   const index = daysBetween(startDate, date);
+  const referenceDayCount = dataset.ramadan_reference_day_count || 30;
   const sourceIndex = sourceStartIndex + index;
-  if (index < 0 || sourceIndex >= dataset.days.length) return null;
+  if (index < 0 || index >= referenceDayCount || sourceIndex >= dataset.days.length) return null;
   const sourceDay = dataset.days[sourceIndex];
   if (!sourceDay) return null;
   return Object.freeze({ ...sourceDay, date });
@@ -50,7 +51,8 @@ function validateRamadanStartDate(startDate, city, getDatasetForDate, expectedYe
   }
   const referenceStart = dataset.ramadan_reference_start_date || dataset.days[0]?.date;
   const sourceStartIndex = dataset.days.findIndex((day) => day.date === referenceStart);
-  const availableDays = sourceStartIndex < 0 ? 0 : dataset.days.length - sourceStartIndex;
+  const remainingDays = sourceStartIndex < 0 ? 0 : dataset.days.length - sourceStartIndex;
+  const availableDays = Math.min(dataset.ramadan_reference_day_count || 30, remainingDays);
   if (availableDays < 29) {
     throw new RangeError('No suitable registered Ramadan timetable exists for the selected date and city.');
   }
