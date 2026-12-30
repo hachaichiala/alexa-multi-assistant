@@ -10,18 +10,23 @@ const workflow = fs.readFileSync(path.join(root, '.github/workflows/publish-lega
 const privacy = fs.readFileSync(path.join(root, 'docs/privacy-policy.md'), 'utf8');
 const terms = fs.readFileSync(path.join(root, 'docs/terms-of-use.md'), 'utf8');
 
-test('legal pages identify publisher fields that must be completed before publishing', () => {
-  assert.match(privacy, /\[Publisher legal name\]/);
-  assert.match(privacy, /\[Publisher contact email\]/);
-  assert.match(terms, /\[Publisher legal name\]/);
-  assert.match(terms, /\[Publisher contact email\]/);
+test('published legal pages identify the publisher and contain no unresolved placeholders', () => {
+  for (const page of [privacy, terms]) {
+    assert.match(page, /Publisher: Hachaichi ala Eddine/);
+    assert.match(page, /Hachaichiala@yahoo\\.fr/);
+    assert.doesNotMatch(page, /\\[Publisher legal name\\]|\\[Publisher contact email\\]/);
+  }
+  assert.match(privacy, /permalink: \\/privacy-policy\\//);
+  assert.match(terms, /permalink: \\/terms-of-use\\//);
 });
 
-test('public legal page workflow supports manual and automatic publication and blocks unresolved placeholders', () => {
-  assert.match(workflow, /workflow_dispatch/);\n  assert.match(workflow, /branches: \\[main\\]/);\n  assert.match(workflow, /docs\\/privacy-policy\\.md/);
+test('public legal page workflow supports manual and automatic publication', () => {
+  assert.match(workflow, /workflow_dispatch/);
+  assert.match(workflow, /branches: \\[main\\]/);
+  assert.match(workflow, /docs\\/privacy-policy\\.md/);
   assert.match(workflow, /Require completed publisher details/);
-  assert.match(workflow, /actions\/configure-pages@v5/);
-  assert.match(workflow, /actions\/deploy-pages@v4/);
+  assert.match(workflow, /actions\\/configure-pages@v5/);
+  assert.match(workflow, /actions\\/deploy-pages@v4/);
   assert.match(workflow, /pages: write/);
   assert.match(workflow, /id-token: write/);
 });
