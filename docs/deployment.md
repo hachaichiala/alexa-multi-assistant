@@ -79,7 +79,7 @@ Commit the generated `skill-package/interactionModels/ar-SA.json` with the regis
 
 A successful CI build does not mean the skill is ready for publication. Review the `release-readiness` artifact from the latest build. The report must show `READY` before submitting the skill. A `BLOCKED` report identifies missing verified prayer data, missing Alexa date-confirmation intents, deployment ARN, or public policy URLs.
 
-For the current 2027 target, the absence of a verified local Gabes 2027 timetable blocks production publication. The provisional first-day date is confirmed by each user through the Alexa skill. The temporary mapped dataset supports interim operation only and does not pass the verified-data release check. An unverified API candidate also cannot pass this check.
+For the current 2027 target, the user-provided local Gabes annual timetable passes the verified-data requirement. The remaining publication blockers are the deployed Lambda ARN and the live Alexa account and device checks. The provisional first-day date is confirmed by each user through the Alexa skill. An unverified API candidate cannot replace the approved local timetable.
 
 
 ## Prepare future city data
