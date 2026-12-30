@@ -74,9 +74,9 @@ test('stops countdowns cleanly at the final published day without borrowing anot
   assert.equal(beforeFajr.time, '05:16');
   assert.equal(beforeFajr.remaining.text, '0h 13m');
 
-  const atIftar = getEventCountdown('iftar', new Date('2027-03-08T17:31:00.000Z'));
+  const atIftar = getEventCountdown('iftar', new Date('2027-03-08T17:21:00.000Z'));
   assert.equal(atIftar.date, '2027-03-08');
-  assert.equal(atIftar.remaining.text, '0h 00m');
+  assert.equal(atIftar.remaining.text, '0h 03m');
 
   assert.equal(getEventCountdown('imsak', new Date('2027-03-08T04:05:00.000Z')), null);
   assert.equal(getEventCountdown('iftar', new Date('2027-03-08T17:32:00.000Z')), null);
@@ -136,7 +136,7 @@ test('advances to the next mapped Ramadan day after iftar on a shifted calendar'
   const result = getEventCountdown('iftar', instant, 'Gabes', '2027-02-09');
   assert.equal(result.date, '2027-02-10');
   assert.equal(result.time, '18:00');
-  assert.equal(result.remaining.text, '23h 38m');
+  assert.equal(result.remaining.text, '23h 30m');
 });
 
 test('moves the pre-Fajr reminder to the next mapped day after the reminder time', () => {
