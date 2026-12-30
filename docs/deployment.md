@@ -19,7 +19,7 @@ The ZIP root must contain `lambda/index.js`, `src/`, `data/`, `skill-package/apl
 5. Set memory to 256 MB and timeout to 10 seconds as initial settings.
 6. Save the function and copy its full Lambda ARN.
 
-Do not add prayer times as environment variables. The Gabes 2026 timetable and a temporary mapped 2027 dataset ship in the ZIP. The temporary 2027 data uses the first 29 Ramadan-day rows from the 2026 reference for interim operation and testing only. It is not a verified local 2027 timetable and does not satisfy the production release gate. The provisional 2027 dates are in `data/ramadan-calendar-settings.json`. After the local announcement, each user confirms the first day through the Alexa skill. The skill stores the confirmed date in that user's DynamoDB settings and applies the timetable rows by Ramadan-day order. Normal user confirmation does not require environment-variable changes or redeployment.
+Do not add prayer times as environment variables. The ZIP contains the Gabes 2026 Ramadan reference and the user-provided Gabes 2027 full-year timetable. The 2027 source has 365 valid Gregorian dates. The invalid February 29 row was excluded. The runtime expands and validates the compact annual dataset before serving daily times. The provisional 2027 dates are in `data/ramadan-calendar-settings.json`. After the local announcement, each user confirms the first day through the Alexa skill. The skill stores the confirmed date in that user's DynamoDB settings and applies the timetable rows by Ramadan-day order. Normal user confirmation does not require environment-variable changes or redeployment.
 
 ## 3. Configure persistent user settings
 
@@ -49,13 +49,13 @@ The skill stores each Alexa user's selected registered city, its registry-define
 2. Test on an APL-capable Echo Show.
 3. Grant reminder permission in the Alexa app.
 4. Request a pre-Fajr reminder, confirm the exact date and time, and verify the reminder appears in Alexa.
-5. Verify the skill gives a clear unavailable-data response outside the dates covered by the current timetable.
+5. Verify the skill gives a clear unavailable-data response for dates without a registered city/year timetable, including dates outside the supplied 2026 Ramadan window.
 
 The Echo Show countdown uses APL tick events and the device's UTC clock. Updates are scheduled with a one-second minimum delay, but APL environments may invoke ticks less frequently. The countdown calculates from absolute timestamps rather than counting tick events. Verify the update cadence and midnight transition on a physical Echo Show.
 
 ## Important release limits
 
-- The temporary Gabes 2027 timetable is mapped from the 2026 reference for interim operation only. It is not verified local 2027 data. The user confirms the Ramadan first-day date through the Alexa skill after the local announcement. This confirmation is saved per Alexa user and shifts the timetable by Ramadan-day order. The provisional Eid date remains separate and is not automatically certified by confirming the first day.
+- The Gabes 2027 timetable is the user-provided local full-year reference, with all 365 valid dates. The user confirms the Ramadan first-day date through the Alexa skill after the local announcement. This confirmation is saved per Alexa user and shifts the 29-day Ramadan reference window by Ramadan-day order. The provisional Eid date remains separate and is not automatically certified by confirming the first day.
 - The calendar source has a one-minute discrepancy for 1 March 2026. The March-page values are selected and the discrepancy is documented in the data file.
 - The interaction model uses `ar-SA`. Do not claim a Tunisia-specific Alexa locale unless Amazon lists and supports one for the target marketplace.
 - The privacy policy and terms URLs are configured in the manifest template. Confirm the published pages remain accessible before submission.
@@ -114,9 +114,9 @@ npm run release:readiness
 Review and commit `data/ramadan-calendar-settings.json`, then rebuild and redeploy the Lambda package. The date update does not change prayer timetable rows or promote an unverified timetable.
 
 
-## Replace the temporary 2027 timetable with the uploaded local timetable
+## Update the local 2027 timetable
 
-When the 2027 local timetable is supplied, prepare its prayer rows in the existing dataset JSON structure. Keep one object per Ramadan day with a consecutive Gregorian date, all six prayer times, and the fasting rules. The replacement command validates the file and updates the existing Gabes 2027 dataset and registry entry together.
+To replace the current local 2027 reference after receiving a revised source, prepare its full-year prayer rows in the dataset JSON structure. Include one object for every Gregorian date from January 1 through December 31, all six prayer times, and the fasting rules. The replacement command validates the file and updates the registered Gabes 2027 dataset and registry entry together.
 
 Preview the replacement:
 
@@ -132,9 +132,9 @@ npm test
 npm run validate:reference-data
 ```
 
-Use `transcribed-with-source-conflict` when the uploaded source contains an unresolved discrepancy. A dataset with documented conflicts cannot be marked `verified-local`.
+Use `transcribed-with-source-conflict` when the uploaded source contains an unresolved discrepancy. A dataset with documented conflicts cannot be marked `verified-local`. The annual validator accepts either 365 or 366 consecutive dates, depending on the Gregorian year.
 
-This workflow checks file integrity, metadata, dates, prayer-time order, and fasting rules. It does not compare the 2026 and 2027 timetables, calculate annual time differences, or apply offsets. The 2027 file replaces the temporary mapped file directly.
+This workflow checks file integrity, metadata, dates, prayer-time order, and fasting rules. It does not compare the 2026 and 2027 timetables, calculate annual time differences, or apply offsets. The 2027 annual file replaces the registered local annual file directly.
 
 
 ## Provision Lambda and DynamoDB with AWS SAM
