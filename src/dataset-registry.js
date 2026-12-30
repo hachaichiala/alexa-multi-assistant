@@ -111,6 +111,50 @@ function getAvailableYears(city) {
     .sort((a, b) => a - b));
 }
 
+function expandCompactTimetable(data) {
+  const packed = data && data.compact_timetable;
+  if (!packed) return data;
+  const fields = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  if (packed.encoding !== 'int8-delta-minutes-v1' ||
+      !Array.isArray(packed.fields) || packed.fields.join(',') !== fields.join(',') ||
+      !Array.isArray(packed.first_day) || packed.first_day.length !== fields.length ||
+      !Number.isInteger(packed.day_count) || packed.day_count < 1 ||
+      typeof packed.start_date !== 'string' || typeof packed.deltas !== 'string') {
+    throw new TypeError('Compact timetable metadata is invalid.');
+  }
+  const deltas = Buffer.from(packed.deltas, 'base64');
+  if (deltas.length !== (packed.day_count - 1) * fields.length) {
+    throw new RangeError('Compact timetable delta count does not match its day count.');
+  }
+  const values = packed.first_day.slice();
+  if (values.some((value) => !Number.isInteger(value) || value < 0 || value >= 1440)) {
+    throw new RangeError('Compact timetable contains an invalid first-day time.');
+  }
+  const days = [];
+  const start = new Date(packed.start_date + 'T00:00:00.000Z');
+  for (let index = 0; index < packed.day_count; index += 1) {
+    if (index > 0) {
+      for (let fieldIndex = 0; fieldIndex < fields.length; fieldIndex += 1) {
+        values[fieldIndex] += deltas.readInt8((index - 1) * fields.length + fieldIndex);
+        if (values[fieldIndex] < 0 || values[fieldIndex] >= 1440) {
+          throw new RangeError('Compact timetable contains a time outside the day.');
+        }
+      }
+    }
+    const date = new Date(start.getTime());
+    date.setUTCDate(date.getUTCDate() + index);
+    const day = { date: date.toISOString().slice(0, 10) };
+    fields.forEach((field, fieldIndex) => {
+      day[field] = String(Math.floor(values[fieldIndex] / 60)).padStart(2, '0') + ':' +
+        String(values[fieldIndex] % 60).padStart(2, '0');
+    });
+    days.push(day);
+  }
+  const expanded = { ...data, days };
+  delete expanded.compact_timetable;
+  return expanded;
+}
+
 function getDataset(options = {}) {
   const city = String(options.city || 'Gabes').trim().toLowerCase();
   const year = Number(options.year || 2026);
@@ -127,7 +171,7 @@ function getDataset(options = {}) {
   if (!filePath.startsWith(DATA_DIRECTORY + path.sep)) {
     throw new TypeError('Dataset file must remain inside the data directory.');
   }
-  const data = require(filePath);
+  const data = expandCompactTimetable(require(filePath));
   if (data.city !== entry.city || data.country !== entry.country ||
       data.timezone !== entry.timezone || data.year !== entry.year ||
       data.verification !== entry.status) {
