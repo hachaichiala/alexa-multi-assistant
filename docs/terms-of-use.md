@@ -1,10 +1,10 @@
 # Terms of Use
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
-Publisher: [Publisher legal name]
+Publisher: Hachaichi ala Eddine
 
-Contact: [Publisher contact email]
+Contact: Hachaichiala@yahoo.fr
 
 ## Service
 
@@ -34,4 +34,4 @@ The publisher works to maintain accurate timetable data but does not guarantee u
 
 ## Contact
 
-For questions about the skill or these terms, contact [Publisher contact email].
+For questions about the skill or these terms, contact Hachaichiala@yahoo.fr.
