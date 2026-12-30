@@ -32,7 +32,7 @@ function mapRamadanDay(dataset, date, startDate) {
   if (index < 0 || index >= referenceDayCount || sourceIndex >= dataset.days.length) return null;
   const sourceDay = dataset.days[sourceIndex];
   if (!sourceDay) return null;
-  return Object.freeze({ ...sourceDay, date });
+  return Object.freeze({ ...sourceDay, date, hijri_day: index + 1 });
 }
 
 function validateRamadanStartDate(startDate, city, getDatasetForDate, expectedYear = null) {
