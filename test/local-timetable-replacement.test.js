@@ -5,7 +5,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const sourceDataset = require('../data/gabes-2027-ramadan.json');
+const { getDataset } = require('../src/dataset-registry');
+const sourceDataset = getDataset({ city: 'Gabes', year: 2027 });
 const sourceRegistry = require('../data/registry.json');
 const { prepareLocalTimetableReplacement } = require('../src/local-timetable-replacement');
 const { parseArgs, main } = require('../scripts/replace-local-timetable');
@@ -23,8 +24,8 @@ test('prepares a direct replacement using only timetable integrity checks', () =
     source: 'Gabes local authority timetable 2027',
     status: 'verified-local'
   });
-  assert.equal(prepared.fileName, 'gabes-2027-ramadan.json');
-  assert.equal(prepared.report.dayCount, 29);
+  assert.equal(prepared.fileName, 'gabes-2027-full-year.json');
+  assert.equal(prepared.report.dayCount, 365);
   assert.equal(prepared.dataset.verification, 'verified-local');
   assert.equal(prepared.dataset.source, 'Gabes local authority timetable 2027');
   assert.equal(Object.hasOwn(prepared.dataset, 'reference_mapping'), false);
@@ -96,7 +97,7 @@ test('previews without changes and applies the dataset and registry together', (
   const dataDirectory = path.join(root, 'data');
   fs.mkdirSync(dataDirectory, { recursive: true });
   const registryPath = path.join(dataDirectory, 'registry.json');
-  const datasetPath = path.join(dataDirectory, 'gabes-2027-ramadan.json');
+  const datasetPath = path.join(dataDirectory, 'gabes-2027-full-year.json');
   const inputPath = path.join(root, 'incoming.json');
   fs.writeFileSync(registryPath, JSON.stringify(sourceRegistry, null, 2) + '\n');
   fs.writeFileSync(datasetPath, JSON.stringify(sourceDataset, null, 2) + '\n');
@@ -110,7 +111,7 @@ test('previews without changes and applies the dataset and registry together', (
   ];
   try {
     const preview = main(args, root, root);
-    assert.equal(preview.report.dayCount, 29);
+    assert.equal(preview.report.dayCount, 365);
     assert.equal(fs.readFileSync(datasetPath, 'utf8'), oldDataset);
     assert.equal(fs.readFileSync(registryPath, 'utf8'), oldRegistry);
 
