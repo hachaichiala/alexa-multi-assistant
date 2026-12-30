@@ -1,10 +1,10 @@
 # Privacy Policy
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
-Publisher: [Publisher legal name]
+Publisher: Hachaichi ala Eddine
 
-Contact: [Publisher contact email]
+Contact: Hachaichiala@yahoo.fr
 
 ## Information the skill processes
 
@@ -42,7 +42,7 @@ The publisher does not sell personal information. The skill does not share saved
 
 ## Retention and deletion
 
-Saved settings remain in the publisher's DynamoDB table until the publisher deletes them or removes the table. To request deletion of saved skill settings, contact [Publisher contact email] and include the Alexa skill name. Do not send passwords or account credentials.
+Saved settings remain in the publisher's DynamoDB table until the publisher deletes them or removes the table. To request deletion of saved skill settings, contact Hachaichiala@yahoo.fr and include the Alexa skill name. Do not send passwords or account credentials.
 
 You can disable the pre-Fajr reminder preference through the skill. Disabling the preference does not by itself delete previously created Alexa reminders. Manage existing reminders through the Alexa app.
 
