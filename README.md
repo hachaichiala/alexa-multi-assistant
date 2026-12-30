@@ -25,12 +25,12 @@ An Arabic-first Alexa skill for Ramadan prayer and fasting times, starting in Ga
 
 - `data/registry.json` lists available city/year datasets with country, IANA time zone, source, status, and data-file reference.
 - `src/dataset-registry.js` loads only registered datasets and validates every timetable day before use.
-- The registry contains Gabes 2026 and a local Gabes 2027 reference. The 2027 Ramadan window uses the user-provided full-year 2027 CSV, with the invalid February 29 row excluded. The runtime dataset contains the 29 dates from February 8 through March 8, 2027. Selecting a city/year without a registered timetable returns no dataset and the Lambda service fails clearly rather than borrowing another year's prayer times.
+- The registry contains the 30-day Gabes 2026 Ramadan reference and a complete Gabes 2027 annual timetable. The 2027 source contains all 365 Gregorian dates, with the invalid February 29 row excluded. A compact delta-encoded JSON representation is expanded and validated at runtime. Selecting a city/year without a registered timetable returns no dataset and the Lambda service fails clearly rather than borrowing another year's prayer times.
 - Set `RAMADAN_CITY` to select a registered city. The service resolves the timetable by the requested date's local year. `RAMADAN_TIMETABLE_YEAR`, when set, acts as a strict year restriction and never permits another year's data to appear for the current date.
 
 ## Current implementation
 
-- Reads the supplied Gabes 2026 Ramadan timetable and the local Gabes 2027 Ramadan window extracted from the user-provided full-year CSV, including Fajr, sunrise, Dhuhr, Asr, Maghrib, and Isha.
+- Reads the supplied Gabes 2026 Ramadan timetable and all 365 daily records from the user-provided Gabes 2027 CSV, including Fajr, sunrise, Dhuhr, Asr, Maghrib, and Isha.
 - Answers an Arabic intent for all six daily prayer times during the dates covered by the timetable.
 - Answers an Arabic availability intent with the registered cities and years only.
 - Resolves prayer data against the requested date's year. If no matching city/year dataset exists, schedule, countdown, and reminder requests return no timetable instead of using stale data.
@@ -61,7 +61,7 @@ Alexa requires the skill to request the global Reminders read/write permission a
 
 ## Data integrity
 
-The 2026 Gabes prayer calendar retains its documented duplicate-date source conflict. The 2027 local reference comes from the user-provided full-year CSV. Its invalid February 29 row was excluded because 2027 has no such Gregorian date. The application uses the 29 Gregorian dates from February 8 through March 8 for its current Ramadan timetable window.
+The 2026 Gabes prayer calendar retains its documented duplicate-date source conflict. The 2027 local reference comes from the user-provided full-year CSV. Its invalid February 29 row was excluded because 2027 has no such Gregorian date. All 365 valid dates from January 1 through December 31 are available to the runtime. Ramadan-day remapping uses the 29-day reference window beginning February 8.
 
 ## Planned stack
 
@@ -99,7 +99,7 @@ The report compares dates by Gregorian date and reports signed differences as ca
 - The ZIP contains the Lambda handler, runtime dependencies, timetable data, and APL document. User preferences are stored in DynamoDB and are not held in the ZIP.
 - Follow `docs/deployment.md` to configure AWS Lambda and Alexa Developer Console.
 - AWS deployment, skill account configuration, live reminder permission flow, and physical Echo Show testing remain outstanding.
-- The current registry contains Gabes 2026 and the user-provided local Gabes 2027 reference for the Ramadan window. AWS deployment, Alexa account configuration, live reminder permission flow, and physical Echo Show testing remain outstanding.
+- The current registry contains Gabes 2026 Ramadan data and a complete local Gabes 2027 annual timetable. AWS deployment, Alexa account configuration, live reminder permission flow, and physical Echo Show testing remain outstanding.
 
 ### Available city and year selection
 
@@ -107,4 +107,4 @@ The registry exposes `getAvailableCities()` and `getAvailableYears(city)` for ap
 
 ## Validating a new Ramadan timetable
 
-Run `npm run validate:reference-data` to validate the included reference file. To inspect another candidate file, run `node scripts/validate-dataset.js path/to/candidate.json`. The validator checks source metadata, country code, IANA time zone, fasting rules, 29 or 30 consecutive Gregorian dates, all six prayer times, chronological order, and optional sequential Hijri day numbers. Documented source conflicts produce a review warning and do not count as independently verified data. Validation does not add a dataset to the registry. A human must verify its source and register the file separately.
+Run `npm run validate:reference-data` to validate the included reference file. To inspect another candidate file, run `node scripts/validate-dataset.js path/to/candidate.json`. The validator checks source metadata, country code, IANA time zone, fasting rules, either 29 or 30 consecutive Ramadan dates or every date in a Gregorian year, all six prayer times, chronological order, and optional sequential Hijri day numbers. Documented source conflicts produce a review warning and do not count as independently verified data. Validation does not add a dataset to the registry. A human must verify its source and register the file separately.
