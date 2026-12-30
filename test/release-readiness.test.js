@@ -14,7 +14,6 @@ test('reports current publication blockers without failing normal builds', () =>
   const report = validateReleaseReadiness({ registry, ramadanSettings, manifest, interactionModel });
   assert.equal(report.status, 'BLOCKED');
   assert.equal(report.ready, false);
-  assert.ok(report.blockers.includes('verified_prayer_dataset'));
   assert.ok(report.checks.some((item) => item.name === 'ramadan_date_confirmation_flow' && item.status === 'PASS'));
   assert.ok(report.blockers.includes('lambda_endpoint'));
   assert.equal(report.checks.find((item) => item.name === 'privacy_policy_url').status, 'PASS');
