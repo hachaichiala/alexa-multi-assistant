@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const sourceDataset = require('../data/gabes-2026-ramadan.json');
 const { validateDatasetData, isRealIsoDate } = require('../src/dataset-validator');
+const { getDataset } = require('../src/dataset-registry');
 
 test('validates the supplied Gabes reference dataset and flags its documented conflict', () => {
   const report = validateDatasetData(sourceDataset);
@@ -55,5 +56,13 @@ test('rejects a dataset with an invalid Ramadan day count', () => {
   const data = structuredClone(sourceDataset);
   data.days.pop();
   data.days.pop();
-  assert.throws(() => validateDatasetData(data), /29 or 30 days/);
+  assert.throws(() => validateDatasetData(data), /29 or 30 Ramadan days/);
+});
+
+test('validates all 365 dates in the local Gabes 2027 annual reference', () => {
+  const dataset = getDataset({ city: 'Gabes', year: 2027 });
+  const report = validateDatasetData(dataset);
+  assert.equal(report.dayCount, 365);
+  assert.equal(dataset.days[0].date, '2027-01-01');
+  assert.equal(dataset.days[364].date, '2027-12-31');
 });
