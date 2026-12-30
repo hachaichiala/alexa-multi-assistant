@@ -5,7 +5,7 @@
   "description": "Arabic-first Alexa Ramadan prayer and fasting assistant, starting with Gabes, Tunisia.",
   "main": "lambda/index.js",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "test": "node --test",
